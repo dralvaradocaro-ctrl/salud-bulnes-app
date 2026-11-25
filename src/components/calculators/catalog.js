@@ -13,6 +13,7 @@ const ChildPughCalculator = lazy(() => import('@/components/calculators/ChildPug
 const AsciticFluidCalculator = lazy(() => import('@/components/calculators/AsciticFluidCalculator'));
 const RFactorCalculator = lazy(() => import('@/components/calculators/RFactorCalculator'));
 const ABCD2Calculator = lazy(() => import('@/components/calculators/ABCD2Calculator'));
+const BarthelAbreviadoCalculator = lazy(() => import('@/components/calculators/BarthelAbreviadoCalculator'));
 const HASBLEDCalculator = lazy(() => import('@/components/calculators/HASBLEDCalculator'));
 const CHA2DS2VAScCalculator = lazy(() => import('@/components/calculators/CHA2DS2VAScCalculator'));
 const PediatricDoseCalculator = lazy(() => import('@/components/calculators/PediatricDoseCalculator'));
@@ -96,7 +97,8 @@ export const calculatorsByCategory = {
     { id: 'moca', name: 'MoCA - Cognición', component: MOCACalculator, icon: Brain },
     { id: 'abcd2', name: 'ABCD² — Riesgo ACV post-AIT', component: ABCD2Calculator, icon: Brain },
     { id: 'glasgow', name: 'Glasgow (GCS) — Coma / TEC', component: GlasgowCalculator, icon: Brain },
-    { id: 'gds', name: 'GDS Reisberg — Estadío de Demencia', component: GDSCalculator, icon: Brain }
+    { id: 'gds', name: 'GDS Reisberg — Estadío de Demencia', component: GDSCalculator, icon: Brain },
+    { id: 'barthel-abreviado', name: 'Barthel abreviado — Seguimiento ACV post alta', component: BarthelAbreviadoCalculator, icon: Brain }
   ],
   'Pediatría': [
     { id: 'pediatric-dose', name: 'Dosis Pediátricas por Peso', component: PediatricDoseCalculator, icon: Baby },
