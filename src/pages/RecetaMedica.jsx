@@ -1,4 +1,4 @@
-import EditorMagistralCapsulas from '@/components/documentos/EditorMagistralCapsulas';
+import EditorMagistral from '@/components/documentos/EditorMagistral';
 import { usePacienteGeneral, useAplicarPacienteGeneral } from '@/lib/PacienteGeneral';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AlertTriangle, ChevronDown, ClipboardList, Download, ExternalLink, Eye, FlaskConical, Pill, Plus, Search, Trash2 } from 'lucide-react';
@@ -75,6 +75,11 @@ export function RecetaMedica({ derivacion = false }) {
   const agregarMagistral = (plantilla) => {
     const item = nuevaMagistral(plantilla);
     cambiar('medicamentos', [...receta.medicamentos, item]);
+    requestAnimationFrame(() => {
+      const editor = document.getElementById(`receta-item-${item.id}`);
+      editor?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      editor?.querySelector('textarea')?.focus({ preventScroll: true });
+    });
     toast.success(`${item.nombre} agregada a la receta`);
   };
   const editarItem = (id, key, value) => {
@@ -139,6 +144,7 @@ export function RecetaMedica({ derivacion = false }) {
             </div>
           </div>
           {modo === 'magistral' ? <div className="space-y-3">
+            <Button type="button" variant="outline" className="border-violet-200 text-violet-800" onClick={() => agregarMagistral()}><Plus className="mr-2 h-4 w-4" />Escribir fórmula personalizada</Button>
             <div className="flex flex-wrap gap-1.5" aria-label="Filtrar por patología">
               {['', ...new Set(MAGISTRALES.map(p => p.patologia))].map(p => <button key={p || 'todas'} type="button" aria-pressed={patologia === p} onClick={() => setPatologia(p)} className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${patologia === p ? 'border-violet-600 bg-violet-600 text-white' : 'border-slate-200 bg-white text-slate-600 hover:border-violet-300 hover:text-violet-800'}`}>{p || 'Todas'}</button>)}
             </div>
@@ -189,10 +195,9 @@ export function RecetaMedica({ derivacion = false }) {
           </div> : <div className="space-y-3">{receta.medicamentos.map((item, i) => {
             const controlado = esBenzodiacepina(item);
             const magistral = item.tipo === 'magistral';
-            const capsulasMagistrales = magistral && /cápsulas?/i.test(item.presentacion);
             const opciones = RECETA_CATALOGO.find(m => m.nombre === item.nombre)?.presentaciones || [];
             const resumen = [item.presentacion, item.dosis, item.frecuencia, item.duracion].filter(Boolean).join(' · ');
-            return <article key={item.id} className={`overflow-hidden rounded-xl border bg-white shadow-sm ${magistral ? 'border-violet-200' : controlado ? 'border-amber-200' : 'border-slate-200'}`}>
+            return <article id={`receta-item-${item.id}`} key={item.id} className={`scroll-mt-24 overflow-hidden rounded-xl border bg-white shadow-sm ${magistral ? 'border-violet-200' : controlado ? 'border-amber-200' : 'border-slate-200'}`}>
               <header className={`flex items-center gap-3 border-b px-4 py-2.5 ${magistral ? 'border-violet-100 bg-violet-50/70' : controlado ? 'border-amber-100 bg-amber-50/70' : 'border-slate-100 bg-slate-50'}`}>
                 <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${magistral ? 'bg-violet-600 text-white' : 'bg-white text-slate-700 ring-1 ring-slate-200'}`}>{i + 1}</span>
                 <div className="min-w-0 flex-1">
@@ -206,7 +211,7 @@ export function RecetaMedica({ derivacion = false }) {
                 <Button size="icon" variant="ghost" className="h-8 w-8 shrink-0 text-slate-400 hover:bg-red-50 hover:text-red-600" aria-label={`Eliminar medicamento ${i + 1}`} onClick={() => cambiar('medicamentos', receta.medicamentos.filter(m => m.id !== item.id))}><Trash2 className="h-4 w-4" /></Button>
               </header>
               <div className="space-y-4 p-4">
-              {capsulasMagistrales ? <EditorMagistralCapsulas item={item} onChange={cambios => {
+              {magistral ? <EditorMagistral item={item} onChange={cambios => {
                 setPdfUrl('');
                 setReceta(r => ({ ...r, medicamentos: r.medicamentos.map(m => m.id === item.id ? { ...m, ...cambios } : m) }));
               }} /> : <>
