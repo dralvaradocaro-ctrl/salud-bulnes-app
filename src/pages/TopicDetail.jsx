@@ -337,19 +337,19 @@ export default function TopicDetail() {
     enabled: !!topicId
   });
 
-  // Vista clásica (por defecto) o modular (en prueba); ?vista= en la URL queda recordado.
-  const [view, setView] = React.useState(() => resolveProtocolView(location.search, readStoredProtocolView()));
+  // Resolver en cada navegación evita conservar la vista de otra URL.
+  const view = resolveProtocolView(location.search, readStoredProtocolView());
   React.useEffect(() => {
     const fromUrl = new URLSearchParams(location.search).get('vista');
-    if (fromUrl) {
-      const resolved = resolveProtocolView(location.search, null);
-      storeProtocolView(resolved);
-      setView(resolved);
+    if (fromUrl === 'modular' || fromUrl === 'clasica') {
+      storeProtocolView(fromUrl);
     }
   }, [location.search]);
   const switchView = (next) => {
     storeProtocolView(next);
-    setView(next);
+    const params = new URLSearchParams(location.search);
+    params.set('vista', next);
+    navigate({ pathname: location.pathname, search: params.toString() }, { replace: true });
     window.scrollTo({ top: 0, behavior: 'auto' });
   };
 
@@ -660,7 +660,7 @@ export default function TopicDetail() {
               <h1 className="min-w-0 truncate text-xl font-bold text-slate-900">{topic.name}</h1>
             </div>
             <Button type="button" variant="outline" size="sm" className="flex-none rounded-xl" onClick={() => switchView('modular')}>
-              Probar vista nueva
+              Usar diseño nuevo
             </Button>
           </div>
           <GlobalSearch />

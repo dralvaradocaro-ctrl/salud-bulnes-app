@@ -1,8 +1,8 @@
-// Preferencia de vista para el detalle de protocolos: 'clasica' (actual) o 'modular' (nueva, en prueba).
+// El diseño modular es el predeterminado para todos los protocolos.
 // ?vista=modular o ?vista=clasica en la URL manda sobre lo guardado y queda recordado.
-export const PROTOCOL_VIEW_KEY = 'salud-bulnes-protocol-view';
+export const PROTOCOL_VIEW_KEY = 'salud-bulnes-protocol-view-v2';
 export const PROTOCOL_VIEWS = ['clasica', 'modular'];
-export const DEFAULT_PROTOCOL_VIEW = 'clasica';
+export const DEFAULT_PROTOCOL_VIEW = 'modular';
 
 export function resolveProtocolView(search = '', stored = null) {
   const fromUrl = new URLSearchParams(search).get('vista');
