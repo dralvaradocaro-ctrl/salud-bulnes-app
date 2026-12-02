@@ -5,6 +5,8 @@ import { esBenzodiacepina, cantidadControlada } from '@/lib/recetaControlados';
 // Catálogo orientativo por principio activo; no implica stock ni pauta terapéutica.
 const grupos = {
   'Reumatología · Inmunosupresores': 'Metotrexato|Hidroxicloroquina|Leflunomida|Azatioprina|Sulfasalazina|Micofenolato mofetilo|Micofenolato sódico|Tacrolimus',
+  'Probióticos': 'Bioflora (Saccharomyces boulardii)|Lactoflora (probióticos y prebióticos)|BioGaia Protectis (L. reuteri DSM 17938)|Enterogermina (Bacillus clausii)',
+  'Dolor · Analgésicos opioides': 'Tramadol|Tramadol liberación prolongada|Tramadol / paracetamol',
   'Anticoagulantes': 'Apixabán|Rivaroxabán|Dabigatrán etexilato|Warfarina|Acenocumarol',
   'Benzodiacepinas': 'Clonazepam|Alprazolam|Lorazepam|Diazepam|Bromazepam|Clotiazepam|Ketazolam|Lormetazepam',
   'HTA y cardiovascular': 'Losartán|Valsartán|Candesartán|Telmisartán|Enalapril|Lisinopril|Amlodipino|Nifedipino|Hidroclorotiazida|Clortalidona|Indapamida|Furosemida|Espironolactona|Carvedilol|Bisoprolol|Atenolol|Metoprolol|Ácido acetilsalicílico|Clopidogrel|Isosorbida dinitrato',
@@ -16,7 +18,7 @@ const grupos = {
   'Anestésicos locales': 'Lidocaína solución inyectable|Lidocaína gel|Lidocaína aerosol|Lidocaína / prilocaína crema|Bupivacaína solución inyectable',
   'Antivirales': 'Aciclovir|Valaciclovir|Oseltamivir',
   'Antibióticos': 'Amoxicilina|Amoxicilina / ácido clavulánico|Penicilina benzatina|Cefadroxilo|Cefalexina|Cefuroxima|Ceftriaxona|Azitromicina|Claritromicina|Eritromicina|Doxiciclina|Clindamicina|Ciprofloxacino|Levofloxacino|Moxifloxacino|Cotrimoxazol|Nitrofurantoína|Fosfomicina|Metronidazol',
-  'Digestivo': 'Omeprazol|Esomeprazol|Pantoprazol|Lansoprazol|Famotidina|Domperidona|Metoclopramida|Ondansetrón|Trimebutina|Butilbromuro de hioscina|Simeticona|Lactulosa|Polietilenglicol|Bisacodilo|Loperamida|Sales de rehidratación oral|Mesalazina',
+  'Digestivo': 'Atropina / papaverina|Omeprazol|Esomeprazol|Pantoprazol|Lansoprazol|Famotidina|Domperidona|Metoclopramida|Ondansetrón|Trimebutina|Butilbromuro de hioscina|Simeticona|Lactulosa|Polietilenglicol|Bisacodilo|Loperamida|Sales de rehidratación oral|Mesalazina',
   'Dermatología · Antifúngicos': 'Clotrimazol|Miconazol|Ketoconazol|Terbinafina|Fluconazol|Nistatina|Mupirocina|Ácido fusídico|Hidrocortisona|Betametasona|Clobetasol|Permetrina|Peróxido de benzoilo|Adapaleno|Urea crema',
   'Endocrino · Corticoides': 'Levotiroxina|Tiamazol|Prednisona|Prednisolona|Dexametasona|Metilprednisolona',
   'Neurología · Salud mental': 'Sertralina|Fluoxetina|Escitalopram|Venlafaxina|Duloxetina|Amitriptilina|Mirtazapina|Bupropión|Pregabalina|Gabapentina|Carbamazepina|Lamotrigina|Levetiracetam|Ácido valproico|Topiramato|Quetiapina|Risperidona|Aripiprazol|Sumatriptán',
@@ -27,11 +29,18 @@ const grupos = {
 export const RECETA_CATEGORIAS = Object.keys(grupos);
 export const RECETA_CATALOGO = Object.entries(grupos).flatMap(([categoria, nombres]) => nombres.split('|').map(nombre => ({ nombre, categoria, comerciales: comerciales[nombre] || [], presentaciones: (presentaciones[nombre] || []).map(p => p.texto) })));
 export const normalizarBusqueda = value => value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim();
-const indiceBusqueda = new Map(RECETA_CATALOGO.map(item => [item.nombre, normalizarBusqueda(`${item.nombre} ${item.categoria} ${item.comerciales.join(' ')} ${item.presentaciones.join(' ')}`).replace(/(\d),(\d)/g, '$1.$2')]));
+const indiceBusqueda = new Map(RECETA_CATALOGO.map(item => [item.nombre, normalizarBusqueda(`${item.nombre} ${item.categoria} ${item.comerciales.join(' ')} ${item.presentaciones.join(' ')}`).replace(/(\d),(\d)/g, '$1.$2').replace(/[/·-]/g, ' ')]));
 export const hoyChile = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Santiago' }).format(new Date());
+export function textoDosis(item) {
+  const dosis = String(item.dosis || '').trim();
+  if (/\bgotas?\b/i.test(item.presentacion || '') && /^\d+(?:[.,]\d+)?$/.test(dosis)) {
+    return `${dosis} ${Number(dosis.replace(',', '.')) === 1 ? 'gota' : 'gotas'}`;
+  }
+  return dosis;
+}
 export function textoMedicamento(item) {
   const cantidad = esBenzodiacepina(item) ? cantidadControlada(item) : item.cantidad;
-  return [item.nombre, item.tipo === 'magistral' && 'Preparación magistral', item.formula && `Fórmula: ${item.formula}`, item.vehiculo && `Vehículo / base: ${item.vehiculo}`, item.presentacion && `Presentación: ${item.presentacion}`, item.dosis && `Dosis: ${item.dosis}`, item.via && `Vía: ${item.via}`, item.frecuencia && `Frecuencia: ${item.frecuencia}`, item.duracion && `Duración: ${item.duracion}`, cantidad && `Cantidad total: ${cantidad}`, item.indicaciones && `Indicaciones: ${item.indicaciones}`].filter(Boolean).join('\n');
+  return [item.nombre, item.tipo === 'magistral' && 'Preparación magistral', item.formula && `Fórmula: ${item.formula}`, item.vehiculo && `Vehículo / base: ${item.vehiculo}`, item.presentacion && `Presentación: ${item.presentacion}`, item.dosis && `Dosis: ${textoDosis(item)}`, item.via && `Vía: ${item.via}`, item.frecuencia && `Frecuencia: ${item.frecuencia}`, item.duracion && `Duración: ${item.duracion}`, cantidad && `Cantidad total: ${cantidad}`, item.indicaciones && `Indicaciones: ${item.indicaciones}`].filter(Boolean).join('\n');
 }
 
 // Opciones de escritura: ninguna frecuencia o dosis se asigna por diagnóstico.
@@ -40,6 +49,8 @@ export const DURACIONES_RECETA = ['3 días', '5 días', '7 días', '10 días', '
 export const VIAS_RECETA = ['Oral', 'Sublingual', 'Tópica', 'Inhalatoria', 'Nasal', 'Oftálmica', 'Ótica', 'Vaginal', 'Rectal', 'Subcutánea', 'Intramuscular', 'Intravenosa'];
 export function opcionesDosis(presentacion = '') {
   const p = normalizarBusqueda(presentacion);
+  if (p.includes('gotas')) return [];
+  if (p.includes('sobre')) return ['1 sobre'];
   if ((p.includes('liberacion prolongada') || p.includes('gastrorresistente')) && p.includes('comprimido')) return ['1 comprimido', '2 comprimidos'];
   if (p.includes('comprimido')) return ['½ comprimido', '1 comprimido', '2 comprimidos'];
   if (p.includes('capsula')) return ['1 cápsula', '2 cápsulas'];
@@ -48,7 +59,7 @@ export function opcionesDosis(presentacion = '') {
   return [];
 }
 export function buscarMedicamentos(query, categoria = '') {
-  const tokens = normalizarBusqueda(query).replace(/(\d),(\d)/g, '$1.$2').split(/\s+/).filter(Boolean);
+  const tokens = normalizarBusqueda(query).replace(/(\d),(\d)/g, '$1.$2').replace(/[/·-]/g, ' ').split(/\s+/).filter(Boolean);
   return RECETA_CATALOGO.filter(item => {
     if (categoria && item.categoria !== categoria) return false;
     const texto = indiceBusqueda.get(item.nombre);
@@ -60,6 +71,8 @@ export function buscarMedicamentos(query, categoria = '') {
 export function precargaPresentacion(presentacion = '') {
   const p = normalizarBusqueda(presentacion);
   if (/vaginal|sublingual|inhal|inyect|oftalm|otico|rectal/.test(p)) return { dosis: '', via: '' };
+  if (/gotas orales|para gotas orales/.test(p)) return { dosis: '', via: 'Oral' };
+  if (p.includes('sobre')) return { dosis: '', via: 'Oral' };
   if (p.includes('comprimido')) return { dosis: '1 comprimido', via: 'Oral' };
   if (p.includes('capsula')) return { dosis: '1 cápsula', via: 'Oral' };
   if (/jarabe|suspension oral|solucion oral/.test(p)) return { dosis: '', via: 'Oral' };

@@ -1,6 +1,6 @@
 const API_KEY = import.meta.env.VITE_AI_API_KEY;
 const BASE_URL = 'https://api.groq.com/openai/v1/chat/completions';
-const MODEL = 'llama-3.3-70b-versatile';
+const MODEL = 'openai/gpt-oss-120b';
 
 /**
  * Cliente LLM usando xAI (Grok).

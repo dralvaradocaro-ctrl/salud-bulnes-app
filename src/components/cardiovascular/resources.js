@@ -3,6 +3,7 @@ export const resources = [
   { key: 'hta', label: 'HTA · HEARTS', id: '696ea74c245ef362de4f433a', group: 'Flujos' },
   { key: 'dm2', label: 'Diabetes mellitus tipo 2', id: '696ea74c245ef362de4f4339', group: 'Flujos' },
   { key: 'erc', label: 'Enfermedad renal crónica · etapas 4 y 5', id: '696efcff77924d3a78533dd4', group: 'Protocolos' },
+  { key: 'acv-iam', label: 'Seguimiento post alta ACV / IAM · borrador', id: '453a2a0d-7dc4-490e-8b79-bf370812b415', group: 'Protocolos' },
   { key: 'prevencion-erc', label: 'Prevención secundaria de ERC', id: '2d31e828-cf69-4a64-8274-6e706b2bf74a', group: 'Protocolos' },
   { key: 'via-dm', label: 'Vía clínica de diabetes · documento local', group: 'Protocolos' },
   { key: 'isglt2', label: 'Indicaciones locales de iSGLT2', group: 'Protocolos' },

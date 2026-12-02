@@ -12,11 +12,20 @@ Página independiente `GestionCardiovascular`, a todo el ancho disponible, abier
 - Selección compartida de medicamentos PSCV a partir del catálogo institucional. No se asume que todo medicamento del catálogo pertenezca al programa ni se confirma stock.
 - Actualización remota cada 15 segundos y al recuperar foco. Escrituras con versión para detectar ediciones simultáneas; no sobrescribe silenciosamente una versión distinta. No hay persistencia local alternativa.
 
+## Panel (noviembre 2026)
+
+- Tareas como tablero: por hacer (vencidas primero, luego por fecha) y hechas; alta rápida con fecha opcional, que también se detecta en el texto ("30/11", "mañana", "en 5 días"). Las tareas con fecha aparecen en la agenda.
+- Tareas predeterminadas, creadas una vez para el equipo: revisión de fondos de ojo de tamizaje y de seguimiento (RD confirmada).
+- Próximos 14 días: tareas, actividades y reuniones juntas.
+- Reuniones como subpáginas: fecha, hora, lugar, tabla, desarrollo, asistencia, acuerdos (cada uno puede pasar a tarea) y archivos (acta PDF, fotos del registro gráfico).
+- Protocolos plegados por defecto; al abrirlos, notas del equipo al costado. Seleccionar texto ofrece "Anotar" y la cita queda destacada en el documento.
+
 ## Activación de la base compartida: pendiente
 
 El código de la interfaz está implementado. **El almacenamiento compartido no está habilitado hasta aplicar la migración y configurar el equipo.** Esta sesión solo dispone de credenciales públicas de la aplicación, sin conexión SQL administrativa. No se ha aplicado la migración ni probado la integración contra tablas desplegadas.
 
 1. Aplicar `supabase/migrations/20260922150000_pscv_workspace.sql` con una conexión administrativa del proyecto de la aplicación. La migración añade únicamente `pscv_members`, `pscv_workspace_items`, sus políticas RLS y el trigger de auditoría.
+   Luego aplicar `supabase/migrations/20261109120000_pscv_dashboard.sql`: agrega notas sobre protocolos y reuniones (tipos `note` y `meeting`, detalles hasta 20.000 caracteres) y el bucket privado `pscv-files` (PDF e imágenes hasta 20 MB) con lectura, subida y borrado solo para integrantes.
 2. Crear/invitar las cuentas institucionales del equipo en Supabase Auth. La interfaz de PSCV usa la sesión del cliente principal, separada de Medispense; no permite autorregistro.
 3. Registrar únicamente los miembros autorizados, desde SQL administrativo. Ejemplo, reemplazando el correo:
 

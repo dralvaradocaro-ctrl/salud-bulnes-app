@@ -4,17 +4,19 @@ import { Download, Eye, Plus, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { conPuertaAcceso } from '@/components/PuertaAcceso';
 import { formatRut, validateRut } from '@/lib/rut-ges';
-import { MEDICO, INSTITUCION_POR_DEFECTO, getInstitucion, fechaLarga } from '@/lib/certificadoPdf';
+import { INSTITUCION_POR_DEFECTO, getInstitucion, fechaLarga } from '@/lib/certificadoPdf';
 import { hoyChile } from '@/lib/recetaCatalogo';
 import { buscarExamenes, EXAMENES_CATALOGO, EXAMENES_CATEGORIAS, CONTRASTES, agruparExamenes, nuevoExamen, camposExamen, renombrarExamen, mostrarCreatinina, textoCreatinina, validarEstudios } from '@/lib/ordenExamenesCatalogo';
 import { buildOrdenExamenesPdf } from '@/lib/ordenExamenesPdf';
+import { DatosMedico, DatosPaciente } from '@/components/documentos/DatosDocumento';
+import { leerMedicoDocumento, medicoCompleto, puedeUsarFirma } from '@/lib/medicoDocumento';
 import DocumentoHeader from '@/components/documentos/DocumentoHeader';
 import InstitucionSelector from '@/components/documentos/InstitucionSelector';
 import { leerPacienteDocumentos, guardarPacienteDocumentos, limpiarPacienteDocumentos } from '@/lib/pacienteDocumentos';
 import { borrarContenidoOrden } from '@/lib/indicacionesReceta';
 import { toast } from 'sonner';
 
-const nuevaOrden = () => ({ paciente: '', rut: '', edad: '', direccion: '', fecha: hoyChile(), diagnostico: '', textoLibre: '', observaciones: '', institucion: INSTITUCION_POR_DEFECTO, firma: true, examenes: [], incluirCreatinina: false, creatinina: '', unidadCreatinina: 'mg/dL', fechaCreatinina: '' });
+const nuevaOrden = () => ({ medico: leerMedicoDocumento(), paciente: '', rut: '', edad: '', direccion: '', fecha: hoyChile(), diagnostico: '', textoLibre: '', observaciones: '', institucion: INSTITUCION_POR_DEFECTO, firma: true, examenes: [], incluirCreatinina: false, creatinina: '', unidadCreatinina: 'mg/dL', fechaCreatinina: '' });
 const inputClass = 'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100';
 function Campo({ label, value, onChange, multiline, ...props }) {
   const Tag = multiline ? 'textarea' : 'input';
@@ -47,7 +49,11 @@ function OrdenExamenes() {
   const resultados = useMemo(() => buscarExamenes(busqueda, categoria), [busqueda, categoria]);
   const tieneCreatinina = mostrarCreatinina(orden);
   const rutValido = validateRut(orden.rut);
+  const medico = orden.medico;
+  const firmaDisponible = puedeUsarFirma(medico);
+  const datosListos = Boolean(orden.paciente.trim() && rutValido && orden.edad !== '' && Number(orden.edad) >= 0 && Number(orden.edad) <= 130 && orden.direccion.trim() && orden.fecha);
   const faltantes = [
+    !medicoCompleto(medico) && 'datos del médico',
     !orden.paciente.trim() && 'nombre del paciente', !rutValido && 'RUT válido',
     (orden.edad === '' || Number(orden.edad) < 0 || Number(orden.edad) > 130) && 'edad entre 0 y 130 años',
     !orden.direccion.trim() && 'dirección', !/^\d{4}-\d{2}-\d{2}$/.test(orden.fecha) && 'fecha',
@@ -64,11 +70,11 @@ function OrdenExamenes() {
     finally { setGenerando(false); }
   };
   return <div className="min-h-screen bg-slate-50 pb-16 text-slate-900">
-    <DocumentoHeader pagina="OrdenExamenes" onBorrarContenido={() => { setOrden(borrarContenidoOrden); setPdfUrl(''); setBusqueda(''); setCategoria(''); }} onNuevo={() => { if (window.confirm('¿Limpiar los datos y comenzar con un nuevo paciente?')) { limpiarPacienteDocumentos(); general?.actualizar({ nombre: '', rut: '' }); setOrden(nuevaOrden()); setPdfUrl(''); setBusqueda(''); setCategoria(''); } }} />
+    <DocumentoHeader medico={medico} pagina="OrdenExamenes" onBorrarContenido={() => { setOrden(borrarContenidoOrden); setPdfUrl(''); setBusqueda(''); setCategoria(''); }} onNuevo={() => { if (window.confirm('¿Limpiar los datos y comenzar con un nuevo paciente?')) { limpiarPacienteDocumentos(); general?.actualizar({ nombre: '', rut: '' }); setOrden({ ...nuevaOrden(), medico, firma: orden.firma }); setPdfUrl(''); setBusqueda(''); setCategoria(''); } }} />
     <main className="mx-auto grid max-w-7xl gap-6 px-4 py-6 lg:grid-cols-[1.1fr_1fr]">
+      <DatosMedico medico={medico} onChange={v => cambiar('medico', v)} firma={orden.firma} onFirma={v => cambiar('firma', v)} />
       <div className="space-y-5">
-        <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-          <h2 className="font-semibold">Datos de la orden</h2>
+        <DatosPaciente completo={datosListos}>
           <InstitucionSelector value={orden.institucion} onChange={v => cambiar('institucion', v)} />
           <Campo label="Nombre del paciente *" value={orden.paciente} onChange={v => cambiar('paciente', v)} autoComplete="off" />
           <div className="grid grid-cols-2 gap-3"><Campo label="RUT del paciente *" value={orden.rut} onChange={v => cambiar('rut', formatRut(v))} placeholder="12.345.678-9" /><Campo label="Edad (años) *" value={orden.edad} type="number" min="0" max="130" onChange={v => cambiar('edad', v)} /></div>
@@ -76,7 +82,7 @@ function OrdenExamenes() {
           <Campo label="Dirección del paciente *" value={orden.direccion} onChange={v => cambiar('direccion', v)} />
           <Campo label="Fecha *" type="date" value={orden.fecha} onChange={v => cambiar('fecha', v)} />
           <Campo label="Dg. · Diagnóstico / motivo del estudio" value={orden.diagnostico} onChange={v => cambiar('diagnostico', v)} />
-        </section>
+        </DatosPaciente>
         <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
           <h2 className="font-semibold">Exámenes solicitados</h2>
           {categoria !== 'Texto libre' && <Campo label="Buscar y agregar" type="search" placeholder="Ej.: hemograma, TAC abdomen, RM, creatinina…" value={busqueda} onChange={setBusqueda} />}
@@ -109,11 +115,6 @@ function OrdenExamenes() {
         </section>
       </div>
       <aside className="min-w-0 space-y-4">
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-          <p className="font-semibold">{MEDICO.nombre}</p><p className="text-sm text-slate-500">{MEDICO.titulo} · RUT {MEDICO.rut}</p>
-          <label className="mt-4 flex items-center gap-3 rounded-lg border p-3 text-sm font-medium"><input type="checkbox" className="h-4 w-4 accent-blue-600" checked={orden.firma} onChange={e => cambiar('firma', e.target.checked)} />Incluir firma electrónica</label>
-          <p className="mt-2 text-xs text-slate-500">{orden.firma ? 'Incluye leyenda de firma simple y la imagen de firma de la institución, si está disponible. No constituye firma electrónica avanzada.' : 'Se deja espacio en blanco para firma y timbre manuales.'}</p>
-        </div>
         <section aria-label="Vista previa de la orden" className="break-words rounded-sm border border-slate-200 bg-white p-6 shadow-md sm:p-8">
           <div className="flex items-center gap-3 border-b-2 border-blue-900 pb-4"><img src={centro.logo} alt="" className="h-12 w-12 object-contain" /><div><p className="text-xs font-bold">{centro.nombre}</p><p className="text-[11px] text-slate-500">{centro.direccion}<br />Fono {centro.fono}</p></div></div>
           <h2 className="my-6 text-center text-lg font-bold tracking-widest">ORDEN DE EXÁMENES</h2>
@@ -126,7 +127,7 @@ function OrdenExamenes() {
           </div>)}
           {orden.textoLibre && <p className="mt-5 whitespace-pre-wrap text-sm"><strong>Texto libre:</strong><br />{orden.textoLibre}</p>}
           {orden.observaciones && <p className="mt-5 whitespace-pre-wrap text-sm"><strong>Indicaciones generales:</strong><br />{orden.observaciones}</p>}
-          <div className="mx-auto mt-10 max-w-xs text-center">{orden.firma && centro.firma ? <img src={centro.firma} alt="Firma y timbre del profesional" className="mx-auto h-24 object-contain" /> : <div className="h-20" />}<p className="border-t border-slate-400 pt-2 text-sm font-bold">{MEDICO.nombre}</p><p className="text-xs">{MEDICO.titulo} · RUT {MEDICO.rut}</p><p className="mt-2 text-[10px] text-slate-500">{orden.firma ? 'Firma electrónica simple · No constituye firma electrónica avanzada' : 'Firma y timbre'}</p></div>
+          <div className="mx-auto mt-10 max-w-xs text-center">{orden.firma && firmaDisponible && centro.firma ? <img src={centro.firma} alt="Firma y timbre del profesional" className="mx-auto h-24 object-contain" /> : <div className="h-20" />}<p className="border-t border-slate-400 pt-2 text-sm font-bold">{medico.nombre}</p><p className="text-xs">{medico.titulo} · RUT {medico.rut}</p><p className="mt-2 text-[10px] text-slate-500">{orden.firma && firmaDisponible ? 'Firma electrónica simple · No constituye firma electrónica avanzada' : 'Firma y timbre'}</p></div>
         </section>
         <div className="rounded-2xl border bg-white p-5"><div className="flex flex-wrap gap-2"><Button disabled={!!faltantes.length || generando} onClick={() => generar(false)}><Download className="mr-2 h-4 w-4" />{generando ? 'Generando…' : 'Descargar PDF'}</Button><Button variant="outline" disabled={!!faltantes.length || generando} onClick={() => generar(true)}><Eye className="mr-2 h-4 w-4" />Ver PDF / imprimir</Button></div>{faltantes.length > 0 && <p className="mt-3 text-xs text-slate-500">Completa: {faltantes.join('; ')}.</p>}</div>
         {pdfUrl && <section className="space-y-2"><a href={pdfUrl} target="_blank" rel="noreferrer" className="text-sm text-blue-700 underline">Abrir PDF para imprimir</a><iframe title="Orden de exámenes en PDF" src={pdfUrl} className="h-[650px] w-full rounded-lg border bg-white" /></section>}

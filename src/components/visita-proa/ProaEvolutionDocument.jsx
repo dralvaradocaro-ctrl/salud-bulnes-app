@@ -26,9 +26,16 @@ const microbiology = form => (form.estudios_micro || form.cultivos || []).filter
   resultado: item.estado_resultado === 'negativo' ? 'Negativo / sin desarrollo' : item.estado_resultado === 'pendiente' ? 'Pendiente' : item.patogeno || item.sensibilidad || '—',
   resistencia: Array.isArray(item.resistente) && item.resistente.length ? item.resistente.join(', ') : text(item.antibiograma),
 }));
+// La curva lee `blancos` en ×10³/µL; Vista Hospitalizados guarda `leucocitos` en /µL (p. ej. 8400).
+const toThousands = value => {
+  const n = parseFloat(String(value ?? '').replace(',', '.'));
+  if (!Number.isFinite(n)) return '';
+  return n > 300 ? String(Math.round(n / 100) / 10) : String(n);
+};
 const labs = form => (form.parametros_inflamatorios || form.examenes_sangre || []).filter(item => item.fecha || Object.values(item).some(Boolean)).map(item => ({
   ...item,
   leucocitos: item.leucocitos || item.blancos || item.gb || '',
+  blancos: toThousands(item.blancos || item.leucocitos || item.gb),
   crea: item.crea || item.creatinina || '',
 }));
 const studies = form => [form.estudios_imagen, ...(form.examenes_complementarios || []).map(item => [date(item.fecha), item.nombre, item.resultado].filter(value => value && value !== '—').join(' · '))].filter(Boolean).join('\n');
@@ -48,6 +55,8 @@ export default function ProaEvolutionDocument({ form = {}, bed, professional }) 
   const room = form.cama || bed?.cell;
   const service = form.servicio || bed?.serviceShort;
   const plan = form.plan_duracion || form.planesPendientes;
+  const antecedentes = text(form.antecedentes || form.antecedentes_relevantes);
+  const history = text(form.resumen_caso || form.resumenCaso || form.anamnesis || form.historia_clinica);
   return <article className="proa-evolution-document">
     <style>{`
       .proa-evolution-document{box-sizing:border-box;width:100%;min-height:277mm;background:#fff;color:#111;padding:12mm;font-family:Arial,Helvetica,sans-serif;font-size:10pt;line-height:1.35}
@@ -56,8 +65,11 @@ export default function ProaEvolutionDocument({ form = {}, bed, professional }) 
     <header className="proa-document-header"><img src="/logo-hospital.png" alt="Hospital Comunitario de Salud Familiar de Bulnes" style={{ height: 42, width: 'auto' }} /><div><p>Hospital Comunitario de Salud Familiar de Bulnes</p><p>Servicio de Salud Ñuble</p><p><strong>Programa de Optimización del Uso de Antimicrobianos (PROA)</strong></p></div><p><strong>{date(form.fecha || form.savedAt || new Date().toISOString())}</strong>{form.hora ? <><br />{form.hora}</> : null}</p></header>
     <h1 className="proa-document-title">EVOLUCIÓN CLÍNICA PROA</h1>
     <div className="proa-document-meta"><p><strong>Paciente:</strong> {patient || '—'}</p><p><strong>RUT:</strong> {form.rut || '—'}</p><p><strong>Edad:</strong> {form.edad ? `${form.edad} años` : '—'}</p><p><strong>Servicio / cama:</strong> {[service, room].filter(Boolean).join(' · ') || '—'}</p><p><strong>Ingreso:</strong> {date(form.fecha_ingreso)}</p><p><strong>Aislamiento:</strong> {form.aislamiento || '—'}</p></div>
+    <Block title="Anamnesis e historia clínica">
+      {antecedentes && <p className="proa-document-text"><strong>Antecedentes:</strong> {antecedentes}</p>}
+      <p className="proa-document-text">{history || (antecedentes ? '' : '—')}</p>
+    </Block>
     <Block title="Diagnósticos"><p className="proa-document-text">{diagnosis || '—'}</p></Block>
-    <Block title="Resumen clínico"><p className="proa-document-text">{form.resumen_caso || '—'}</p></Block>
     <Block title="Evolución actual"><p className="proa-document-text">{form.evolucion || form.ultimaEvolucion || '—'}</p></Block>
     <Block title="Exámenes de sangre"><table className="proa-document-table"><thead><tr><th>Fecha</th><th>PCR</th><th>PCT</th><th>Leucocitos</th><th>Creatinina</th></tr></thead><tbody>{labRows.length ? labRows.map((item, index) => <tr key={index}><td>{date(item.fecha)}</td><td>{item.pcr || '—'}</td><td>{item.pct || '—'}</td><td>{item.leucocitos || '—'}</td><td>{item.crea || '—'}</td></tr>) : <tr><td colSpan="5" className="proa-empty">Sin exámenes registrados</td></tr>}</tbody></table></Block>
     <Block title="Estudios complementarios"><p className="proa-document-text">{studies(form) || '—'}</p></Block>

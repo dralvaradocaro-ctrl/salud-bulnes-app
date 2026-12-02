@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
-import { AlertTriangle, ChevronLeft, Printer, RotateCcw, Plus, Trash2, ShieldPlus, Sparkles, Save } from 'lucide-react';
+import { AlertTriangle, ChevronLeft, LogOut, Printer, RotateCcw, Plus, Trash2, ShieldPlus, Sparkles, Save } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   AlertDialog,
@@ -19,9 +19,11 @@ import { Textarea } from '@/components/ui/textarea';
 import { invokeLLM } from '@/lib/gemini';
 import InflammatoryCurve from '@/components/visita-proa/InflammatoryCurve';
 import ProaEvolutionDocument from '@/components/visita-proa/ProaEvolutionDocument';
+import { printMountedProaDocument } from '@/components/visita-proa/proaPrint';
 import DateInputDdmm from '@/components/sdm/DateInputDdmm';
 import { PROA_BED_MAP as BASE_PROA_BED_MAP } from '@/lib/hospitalSuggestions';
-import { archiveProaRecord, saveProaRecord, takePendingProaForm } from '@/lib/proaRegistry';
+import { archiveProaRecord, dischargeFromProa, saveProaRecord, takePendingProaForm } from '@/lib/proaRegistry';
+import ProaDischargeDialog from '@/components/visita-proa/ProaDischargeDialog';
 import { buildRenalFunctionText, calculateEgfrCkdEpi2021 } from '@/lib/renalFunction';
 import { parseLabReportText } from '@/pages/CurvaExamenes';
 import { getRenalAntimicrobialAlert, getRenalAntimicrobialAlerts } from '@/lib/renalAntimicrobialAlerts';
@@ -823,13 +825,7 @@ function HospitalLogo({ height = 46 }) {
 }
 
 function printProaDocument() {
-  const documentElement = document.querySelector('.proa-evolution-document');
-  if (!documentElement) return;
-  const popup = window.open('', '_blank', 'width=900,height=1100');
-  if (!popup) return;
-  const styles = [...document.querySelectorAll('link[rel="stylesheet"], style')].map(node => node.outerHTML).join('');
-  popup.document.write(`<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Evolución clínica PROA</title>${styles}<style>*{box-sizing:border-box}html,body{margin:0!important;min-height:100%;background:#e2e8f0!important}.proa-preview-toolbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 18px;background:#fff;border-bottom:1px solid #cbd5e1;font-family:Arial,sans-serif}.proa-preview-toolbar p{margin:0;color:#475569;font-size:13px}.proa-preview-toolbar button{border:0;border-radius:8px;background:#0f766e;color:#fff;padding:10px 16px;font-weight:800;cursor:pointer}.proa-evolution-document{width:190mm!important;max-width:calc(100vw - 32px)!important;min-height:0!important;margin:18px auto!important;background:#fff!important;box-shadow:0 6px 24px #33415555!important}.proa-document-table{table-layout:fixed!important}.proa-document-table th,.proa-document-table td{overflow-wrap:anywhere!important}.proa-chart,.proa-chart>div,.recharts-responsive-container{width:100%!important;max-width:100%!important}.recharts-wrapper,.recharts-surface{max-width:100%!important}@page{size:A4 portrait;margin:10mm}@media print{html,body{width:auto!important;background:#fff!important}.proa-preview-toolbar{display:none!important}.proa-evolution-document{width:100%!important;max-width:100%!important;margin:0!important;padding:0!important;box-shadow:none!important}.proa-document-block,.proa-chart{break-inside:avoid;page-break-inside:avoid}}</style></head><body><div class="proa-preview-toolbar"><p>Vista previa de la evolución PROA. Revise el contenido antes de imprimir.</p><button type="button" onclick="window.print()">Imprimir / guardar PDF</button></div>${documentElement.outerHTML}</body></html>`);
-  popup.document.close();
+  printMountedProaDocument(document, 'Evolución clínica PROA');
 }
 
 function VisitaPROA() {
@@ -960,7 +956,10 @@ function VisitaPROA() {
   };
 
   const [saving, setSaving] = useState(false);
-  const handleSaveRegistry = async (dischargePatient = false) => {
+  const [dischargeOpen, setDischargeOpen] = useState(false);
+  // discharge: null (solo guardar) · { scope: 'proa' } · { scope: 'hospital', fecha, details }
+  const handleSaveRegistry = async (discharge = null) => {
+    const dischargePatient = discharge?.scope === 'hospital';
     if (!f.cama?.trim()) {
       setRegistryMessage('Selecciona una cama antes de guardar el registro PROA.');
       return false;
@@ -969,7 +968,7 @@ function VisitaPROA() {
       setRegistryMessage('Antes de guardar, confirma obligatoriamente si el paciente es diabético. Esta pregunta se realiza una sola vez.');
       return false;
     }
-    const dischargeDate = dischargePatient ? todayIso() : '';
+    const dischargeDate = dischargePatient ? (discharge.fecha || todayIso()) : '';
     if (dischargePatient && f.fecha_ingreso && dischargeDate < f.fecha_ingreso) {
       setRegistryMessage('La fecha de egreso no puede ser anterior a la fecha de ingreso.');
       return false;
@@ -1001,8 +1000,16 @@ function VisitaPROA() {
         replaceExisting: formToSave.__proaRegistryMode === 'new_patient',
         editLatestEvolution: editingExistingEvolution,
       });
+      if (discharge?.scope === 'proa') {
+        await dischargeFromProa(record);
+        initialSnapshotRef.current = JSON.stringify(formToSave);
+        setDischargeOpen(false);
+        navigate(createPageUrl('GestionPROA'), { replace: true });
+        return true;
+      }
       if (dischargePatient) {
-        await archiveProaRecord(record, dischargeDate);
+        await archiveProaRecord(record, dischargeDate, discharge.details || {});
+        setDischargeOpen(false);
         initialSnapshotRef.current = JSON.stringify(formToSave);
         navigate(createPageUrl('GestionPROA'), { replace: true });
         return true;
@@ -1792,12 +1799,15 @@ ${JSON.stringify(buildProaContext(f), null, 2)}`;
                 </Button>
                 <Button
                   variant="outline"
-                  onClick={() => handleSaveRegistry(true)}
+                  onClick={() => {
+                    if (!f.cama?.trim()) { setRegistryMessage('Selecciona una cama antes de egresar.'); return; }
+                    setDischargeOpen(true);
+                  }}
                   disabled={saving}
-                  className="gap-2 border-amber-400 text-amber-800 hover:bg-amber-50"
+                  className="gap-2 border-red-300 text-red-700 hover:bg-red-50"
                 >
-                  <Save className="h-4 w-4" />
-                  {saving ? 'Guardando…' : 'Guardar y egresar'}
+                  <LogOut className="h-4 w-4" />
+                  Egresar…
                 </Button>
                 <Button variant="outline" onClick={clear}>Limpiar</Button>
                 <Button
@@ -2261,6 +2271,7 @@ ${JSON.stringify(buildProaContext(f), null, 2)}`;
         </div>
       )}
 
+      <ProaDischargeDialog open={dischargeOpen} onOpenChange={setDischargeOpen} form={f} saving={saving} onConfirm={handleSaveRegistry} />
       <AlertDialog open={showExitPrompt} onOpenChange={setShowExitPrompt}>
         <AlertDialogContent>
           <AlertDialogHeader>

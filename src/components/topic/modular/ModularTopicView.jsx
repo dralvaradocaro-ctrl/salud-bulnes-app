@@ -22,6 +22,7 @@ export default function ModularTopicView({
   category,
   icon: TopicIcon = FileText,
   statusItems = [],
+  statusAction,
   validityStatus,
   keyFacts = [],
   documentBlocks = [],
@@ -108,7 +109,7 @@ export default function ModularTopicView({
             </span>
             <div className="min-w-0">
               <h1 id="protocolo-titulo" className="text-xl font-bold leading-tight tracking-tight sm:text-2xl" style={{ textWrap: 'balance' }}>{topic.name}</h1>
-              {(validity || statusItems.length > 0) && (
+              {(validity || statusItems.length > 0 || statusAction) && (
                 <ul aria-label="Estado del protocolo" className="mt-2 flex flex-wrap gap-1.5">
                   {validity && (
                     <li className={`inline-flex h-7 items-center gap-1.5 rounded-full px-2.5 text-[13px] font-semibold ${validity.chip}`}>
@@ -119,6 +120,7 @@ export default function ModularTopicView({
                   {statusItems.map(item => (
                     <li key={item} className="inline-flex h-7 items-center rounded-full bg-slate-100 px-2.5 text-[13px] font-semibold text-slate-700">{item}</li>
                   ))}
+                  {statusAction && <li className="inline-flex items-center">{statusAction}</li>}
                 </ul>
               )}
               {topic.description && <p className="mt-2 max-w-4xl text-[15px] leading-relaxed text-slate-700">{topic.description}</p>}

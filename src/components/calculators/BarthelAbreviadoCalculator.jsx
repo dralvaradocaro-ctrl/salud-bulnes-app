@@ -105,7 +105,7 @@ export function getBarthelAbreviadoResult(score) {
   };
 }
 
-export default function BarthelAbreviadoCalculator() {
+export default function BarthelAbreviadoCalculator({ onScoreChange }) {
   return (
     <OrdinalScore
       title="Barthel abreviado (0–20)"
@@ -115,6 +115,7 @@ export default function BarthelAbreviadoCalculator() {
       items={ITEMS}
       maxScore={20}
       interpret={getBarthelAbreviadoResult}
+      onScoreChange={onScoreChange}
       footnote="Registrar lo que el usuario hace actualmente, no lo que podría hacer. Puede responder el usuario o su cuidador. Protocolo local de acompañamiento ACV/IAM, HCSF Bulnes (noviembre 2026)."
     />
   );

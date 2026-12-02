@@ -31,6 +31,9 @@ import FibromyalgiaACRCalculator from '@/components/calculators/FibromyalgiaACRC
 import FIQRCalculator from '@/components/calculators/FIQRCalculator';
 import PSFSCalculator from '@/components/calculators/PSFSCalculator';
 import ProceduralSedoanalgesiaCalculator from '@/components/calculators/ProceduralSedoanalgesiaCalculator';
+import BarthelAbreviadoCalculator from '@/components/calculators/BarthelAbreviadoCalculator';
+import PautaTelefonicaACVCalculator from '@/components/calculators/PautaTelefonicaACVCalculator';
+import { LlamadaACVPathway, LlamadaIAMPathway } from '@/components/calculators/LlamadaSeguimientoPathway';
 import HeartsPathway, { HeartsTreatmentLadder } from './HeartsPathway';
 import { renderModularBlock, ModularReference } from './modular/ModularBlock';
 import ModularTabBar from './modular/ModularTabBar';
@@ -839,6 +842,18 @@ export default function ResponsiveTopicLayout({ blocks = [], layoutMode = 'auto'
 
       case 'procedural_sedoanalgesia_calculator':
         return <ProceduralSedoanalgesiaCalculator key={block.id} />;
+
+      case 'barthel_abreviado_calculator':
+        return <BarthelAbreviadoCalculator key={block.id} />;
+
+      case 'pauta_telefonica_acv_calculator':
+        return <PautaTelefonicaACVCalculator key={block.id} />;
+
+      case 'llamada_acv_assistant':
+        return <LlamadaACVPathway key={block.id} />;
+
+      case 'llamada_iam_assistant':
+        return <LlamadaIAMPathway key={block.id} />;
 
       case 'hearts_pathway':
         return <HeartsPathway key={block.id} />;

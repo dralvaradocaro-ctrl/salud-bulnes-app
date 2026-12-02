@@ -73,5 +73,33 @@
     "Acebron",
     "Neo-Sintrom",
     "Isquelium"
+  ],
+  "Atropina / papaverina": [
+    "Dolospam",
+    "Dipatropin"
+  ],
+  "Tramadol": [
+    "Tramal"
+  ],
+  "Tramadol liberación prolongada": [
+    "Tramal Long"
+  ],
+  "Tramadol / paracetamol": [
+    "Zaldiar"
+  ],
+  "Bioflora (Saccharomyces boulardii)": [
+    "Bioflora",
+    "Bio-Flora"
+  ],
+  "Lactoflora (probióticos y prebióticos)": [
+    "Lactoflora"
+  ],
+  "BioGaia Protectis (L. reuteri DSM 17938)": [
+    "BioGaia",
+    "Lactobacillus reuteri",
+    "Limosilactobacillus reuteri"
+  ],
+  "Enterogermina (Bacillus clausii)": [
+    "Enterogermina"
   ]
 }

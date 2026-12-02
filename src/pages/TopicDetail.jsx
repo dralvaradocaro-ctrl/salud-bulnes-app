@@ -403,6 +403,15 @@ export default function TopicDetail() {
   const { area: gesArea, theme: gesTheme } = isGesTopic ? getGesTopicMeta(topic.name) : { area: null, theme: null };
   const topicStatus = getTopicProtocolStatus(topic);
   const protocolValidityStatus = getProtocolValidityStatus(topic.protocol_validity);
+  const hodomFormsAction = topicId === 'a983de77-5cb6-4ada-8666-05e701b3aaeb' ? (
+    <Link
+      to={createPageUrl('FormulariosHODOM')}
+      className="inline-flex min-h-7 items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-800 hover:bg-indigo-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+    >
+      <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+      Rellenar solicitud y consentimiento
+    </Link>
+  ) : null;
 
 
   const handleBack = () => {
@@ -560,6 +569,7 @@ export default function TopicDetail() {
         topic={topic}
         category={category}
         statusItems={statusItems}
+        statusAction={hodomFormsAction}
         validityStatus={protocolValidityStatus}
         gesStages={gesStages}
         icon={TopicIcon}
@@ -606,6 +616,7 @@ export default function TopicDetail() {
                       Protocolo local
                     </Badge>
                   )}
+                  {hodomFormsAction}
                   {topicStatus === 'checklist' && (
                     <Badge className="bg-amber-50 text-amber-800 border-amber-200 flex items-center gap-1 px-2 py-0.5 text-[11px] font-semibold">
                       <CheckCircle2 className="h-3 w-3" />

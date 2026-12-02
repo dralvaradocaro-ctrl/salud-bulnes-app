@@ -70,7 +70,7 @@ export default function GlobalSearch({ className = "", autoFocus = false, compac
       db.entities.Topic.list(),
       db.entities.ClinicalTool.list()
     ]);
-    dataCache.current = { topics, tools };
+    dataCache.current = { topics: topics.filter(t => t.status !== 'draft'), tools };
     return dataCache.current;
   }
 

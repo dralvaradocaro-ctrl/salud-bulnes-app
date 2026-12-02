@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Card } from '@/components/ui/card';
 import CalculatorReferences from '@/components/calculator/CalculatorReferences';
 
@@ -9,7 +9,7 @@ import CalculatorReferences from '@/components/calculator/CalculatorReferences';
  *
  * @param {object} props
  * @param {Array<{id:string,label:string,detail?:string,options:Array<{value:number,label:string,detail?:string}>}>} props.items
- * @param {(score:number)=>object} props.interpret Devuelve {nivel, bg, badge, text, conducta, recs[]}.
+ * @param {(score:number, scores:object)=>object} props.interpret Devuelve {nivel, bg, badge, text, conducta, recs[]}; recibe también el puntaje por ítem.
  * @param {React.ReactNode} [props.extra] Controles previos a los ítems (p. ej. tramo de edad).
  */
 // Tailwind purga las clases construidas por interpolación, así que la variante
@@ -34,13 +34,16 @@ export default function OrdinalScore({
   readyHint = '',
   references = [],
   footnote,
+  onScoreChange,
 }) {
   const [scores, setScores] = useState({});
 
   const answered = items.filter(item => scores[item.id] !== undefined).length;
   const complete = ready && answered === items.length;
   const score = items.reduce((total, item) => total + (scores[item.id] ?? 0), 0);
-  const result = complete ? interpret(score) : null;
+  const result = complete ? interpret(score, scores) : null;
+  // Permite que otra vista use el puntaje (p. ej. el Barthel dentro de la pauta telefónica).
+  useEffect(() => { onScoreChange?.(complete ? score : null); }, [complete, score, onScoreChange]);
   const reset = () => setScores({});
 
   return (

@@ -12,11 +12,13 @@ import {
   fechaLarga,
   getInstitucion,
   INSTITUCION_POR_DEFECTO,
-  MEDICO,
 } from '@/lib/certificadoPdf';
 import { generarCodigo, encodePayload, registrarCertificado } from '@/lib/certificadoCodigo';
 import { guardarCertificadoRemoto } from '@/lib/certificadosStore';
 import { toast } from 'sonner';
+import { DatosMedico, DatosPaciente } from '@/components/documentos/DatosDocumento';
+import EditorCertificado, { VistaTextoCertificado } from '@/components/documentos/EditorCertificado';
+import { leerMedicoDocumento, medicoCompleto, puedeUsarFirma } from '@/lib/medicoDocumento';
 import DocumentoHeader from '@/components/documentos/DocumentoHeader';
 import InstitucionSelector from '@/components/documentos/InstitucionSelector';
 import { leerPacienteDocumentos, guardarPacienteDocumentos, limpiarPacienteDocumentos } from '@/lib/pacienteDocumentos';
@@ -55,6 +57,8 @@ function CertificadoMedico() {
   const [rut, setRut] = useState(datosIniciales.rut || '');
   const [fecha, setFecha] = useState(hoyIso);
   const [texto, setTexto] = useState('');
+  const [formato, setFormato] = useState(null);
+  const [medico, setMedico] = useState(leerMedicoDocumento);
   const [code, setCode] = useState(() => generarCodigo(hoyIso()));
   const [generando, setGenerando] = useState(false);
   const [incluirFirmaElectronica, setIncluirFirmaElectronica] = useState(true);
@@ -84,7 +88,9 @@ function CertificadoMedico() {
 
   const centro = getInstitucion(institucionId);
   const rutValido = rut.length > 0 && validateRut(rut);
-  const puedeGenerar = paciente.trim() && rutValido && texto.trim() && !generando;
+  const datosListos = Boolean(paciente.trim() && rutValido && fecha);
+  const firmaDisponible = puedeUsarFirma(medico);
+  const puedeGenerar = datosListos && medicoCompleto(medico) && texto.trim() && !generando;
 
   const verifyUrl = useMemo(() => {
     const payload = encodePayload({
@@ -93,13 +99,13 @@ function CertificadoMedico() {
       r: rut,
       f: fecha,
       t: texto.trim(),
-      m: MEDICO.nombre,
-      mr: MEDICO.rut,
+      m: medico.nombre,
+      mr: medico.rut,
       i: institucionId,
     });
     const origin = typeof window !== 'undefined' ? window.location.origin : '';
     return `${origin}/VerificarCertificado?c=${encodeURIComponent(code)}&d=${payload}`;
-  }, [code, paciente, rut, fecha, texto, institucionId]);
+  }, [code, paciente, rut, fecha, texto, institucionId, medico]);
 
   const construirPdf = async (emitidoEn) => {
     const canvas = qrRef.current?.querySelector('canvas');
@@ -111,6 +117,8 @@ function CertificadoMedico() {
       rut,
       fecha,
       texto: texto.trim(),
+      formato: formato || { ops: [{ insert: `${texto.trim()}\n` }] },
+      medicoDatos: medico,
       verifyUrl,
       verifyBaseUrl: `${window.location.origin}/VerificarCertificado`,
       qrDataUrl,
@@ -138,8 +146,8 @@ function CertificadoMedico() {
         rut,
         fecha,
         texto: texto.trim(),
-        medico: MEDICO.nombre,
-        medicoRut: MEDICO.rut,
+        medico: medico.nombre,
+        medicoRut: medico.rut,
         emitidoEn,
       };
       registrarCertificado({ ...emitido, verifyUrl });
@@ -154,6 +162,8 @@ function CertificadoMedico() {
           'Certificado emitido, pero no se pudo registrar en línea: sólo será verificable por su QR o enlace.',
         );
       }
+    } catch (error) {
+      toast.error(error.message || 'No se pudo generar el certificado.');
     } finally {
       setGenerando(false);
     }
@@ -165,19 +175,20 @@ function CertificadoMedico() {
     setPaciente('');
     setRut('');
     setTexto('');
-    setIncluirFirmaElectronica(true);
+    setFormato(null);
+    setIncluirFirmaElectronica(puedeUsarFirma(medico));
     setFecha(hoyIso());
     setCode(generarCodigo(hoyIso()));
   };
 
   return (
     <div className="min-h-screen bg-slate-50 pb-24">
-      <DocumentoHeader pagina="CertificadoMedico" onNuevo={nuevoCertificado} />
+      <DocumentoHeader medico={medico} pagina="CertificadoMedico" onNuevo={nuevoCertificado} />
 
       <main className="mx-auto grid max-w-7xl gap-6 px-4 py-6 lg:grid-cols-[1.1fr_1fr]">
-        {/* Formulario */}
-        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-          <div className="space-y-4">
+        <DatosMedico medico={medico} onChange={setMedico} firma={incluirFirmaElectronica} onFirma={setIncluirFirmaElectronica} />
+        <div className="min-w-0 space-y-5">
+          <DatosPaciente completo={datosListos}>
             <InstitucionSelector value={institucionId} onChange={setInstitucionId} />
 
             <div>
@@ -229,33 +240,10 @@ function CertificadoMedico() {
               </div>
             </div>
 
-            <div>
-              <label htmlFor="texto" className="mb-1 block text-sm font-semibold text-slate-700">
-                Texto del certificado
-              </label>
-              <textarea
-                id="texto"
-                rows={9}
-                value={texto}
-                onChange={(e) => setTexto(e.target.value)}
-                placeholder="Certifico que el paciente individualizado se encuentra en control médico por…, indicándose reposo por … días a contar del …"
-                className="w-full resize-y rounded-lg border border-slate-300 px-3 py-2 text-sm leading-relaxed outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-              />
-              <p className="mt-1 text-xs text-slate-500">
-                Texto libre: se imprime tal cual bajo el cuadro del paciente. Los saltos de línea se respetan.
-              </p>
-            </div>
-
-            <label className="flex items-center gap-3 rounded-lg border border-slate-200 px-3 py-3 text-sm font-medium text-slate-700">
-              <input
-                type="checkbox"
-                checked={incluirFirmaElectronica}
-                onChange={(e) => setIncluirFirmaElectronica(e.target.checked)}
-                className="h-4 w-4 accent-blue-600"
-              />
-              Incluir firma electrónica
-            </label>
-
+          </DatosPaciente>
+          <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <h2 className="font-semibold">Texto del certificado</h2>
+            <EditorCertificado texto={texto} formato={formato} onChange={(t, f) => { setTexto(t); setFormato(f); }} />
             <div className="flex flex-wrap gap-2 pt-1">
               <Button onClick={() => handleGenerar('download')} disabled={!puedeGenerar} className="gap-1.5">
                 <Download className="h-4 w-4" /> Descargar PDF
@@ -269,43 +257,18 @@ function CertificadoMedico() {
                 <Eye className="h-4 w-4" /> Previsualizar
               </Button>
             </div>
-          </div>
-        </section>
+          </section>
+        </div>
 
-        {/* Panel lateral: médico, código y QR */}
+        {/* Vista previa y verificación */}
         <aside className="space-y-4">
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <div className="flex items-center gap-3">
-              <img src={centro.logo} alt="" className="h-12 w-12 rounded-lg object-contain" />
-              <div className="min-w-0">
-                <p className="text-sm font-bold text-slate-900">{centro.nombre}</p>
-                <p className="text-xs text-slate-500">{centro.direccion}</p>
-                <p className="text-xs text-slate-500">Fono {centro.fono}</p>
-              </div>
-            </div>
-            <div className="mt-4 border-t border-slate-100 pt-3 text-sm">
-              <p className="font-semibold text-slate-900">{MEDICO.nombre}</p>
-              <p className="text-slate-500">{MEDICO.titulo} · RUT {MEDICO.rut}</p>
-              {centro.firma ? (
-                <img
-                  src={centro.firma}
-                  alt="Firma y timbre"
-                  className="mt-2 h-24 w-auto max-w-full object-contain"
-                />
-              ) : null}
-              <p className="mt-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs text-blue-800">
-                {incluirFirmaElectronica ? (
-                  <>El PDF incluye el recuadro de <span className="font-semibold">firma electrónica simple</span> (sin validez legal de FEA). </>
-                ) : (
-                  'El PDF se genera sin el recuadro de firma electrónica. '
-                )}
-                {centro.firma
-                  ? 'Incluye la firma manuscrita con timbre sobre la línea.'
-                  : 'Deja espacio en blanco sobre la línea para tu firma y timbre reales.'}
-              </p>
-              <p className="mt-2 text-xs text-slate-500">{fechaLarga(fecha)}</p>
-            </div>
-          </div>
+          <section aria-label="Vista previa del certificado" className="space-y-5 rounded-sm border border-slate-200 bg-white p-6 shadow-md">
+            <div className="flex items-center gap-3 border-b-2 border-blue-900 pb-4"><img src={centro.logo} alt="" className="h-12 w-12 object-contain" /><div><p className="text-xs font-bold">{centro.nombre}</p><p className="text-xs text-slate-500">{centro.direccion}<br />Fono {centro.fono}</p></div></div>
+            <h2 className="text-center font-bold tracking-widest">CERTIFICADO MÉDICO</h2>
+            <div className="space-y-2 rounded border p-3 text-sm"><p><strong>Paciente:</strong> {paciente || '________________'}</p><p><strong>RUT:</strong> {rut || '________________'}</p><p><strong>Fecha:</strong> {fecha ? fechaLarga(fecha) : '________________'}</p></div>
+            <VistaTextoCertificado texto={texto} formato={formato} />
+            <div className="pt-6 text-center">{incluirFirmaElectronica && firmaDisponible && centro.firma ? <img src={centro.firma} alt="Firma y timbre" className="mx-auto h-24 object-contain" /> : <div className="h-16" />}<p className="border-t pt-2 text-sm font-semibold">{medico.nombre}</p><p className="text-xs">{medico.titulo} · RUT {medico.rut}</p></div>
+          </section>
 
           <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-slate-900">

@@ -284,7 +284,8 @@ export default function Category() {
 
   const { data: topics = [], isLoading: loadingTopics } = useQuery({
     queryKey: ['topics', categoryId],
-    queryFn: () => db.entities.Topic.filter({ category_id: categoryId }, 'order'),
+    // Los borradores solo se abren por enlace directo (PSCV, administración).
+    queryFn: async () => (await db.entities.Topic.filter({ category_id: categoryId }, 'order')).filter(t => t.status !== 'draft'),
     enabled: !!categoryId
   });
 

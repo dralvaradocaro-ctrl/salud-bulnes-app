@@ -30,3 +30,15 @@ Se agregan 13 principios activos con presentaciones precargadas: metotrexato, hi
 Metotrexato: comprimidos de 2,5 mg; solución inyectable de 50 mg/2 mL; jeringas prellenadas de 10 mg/0,2 mL, 15 mg/0,3 mL y 20 mg/0,4 mL. Referencias: registro ISP F-26558/21, folleto Pfizer https://labeling.pfizer.com/ShowLabeling.aspx?id=19580 y listado ISP https://www.ispch.cl/anamed/medicamentos/informacion-al-profesional/folletos-informacion/page/14/ . Las referencias comerciales son alias del principio activo, no asignaciones de marca a todas las presentaciones.
 
 No se precarga dosis para metotrexato ni se ofrecen fracciones/comprimidos como sugerencias de dosis. Las frecuencias sugeridas permiten indicar una administración semanal y el día explícito; el campo sigue editable para otras indicaciones. La selección no asigna automáticamente una pauta. El texto semanal se conserva en vista previa y PDF. Referencia de seguridad: https://www.ispch.cl/newsfarmacovigilancia/07/images/parte03.pdf .
+
+
+## Ampliación del 17-11-2026: gotas, analgesia y probióticos
+
+- Clonazepam: se agregan 0,5 mg y 1 mg en comprimidos, y 2,5 mg/mL en gotas orales. El registro de Ravotril gotas informa suspensión voluntaria de distribución; la presentación es de referencia y no asegura disponibilidad.
+- Atropina sulfato / papaverina clorhidrato: 0,5 mg / 40 mg en comprimidos (Dolospam/Dipatropin). No se atribuye una presentación en gotas a esta combinación.
+- Tramadol: cápsula 50 mg, gotas 100 mg/mL (frascos 10 y 20 mL), inyectable 100 mg/2 mL; liberación prolongada en entrada separada, con 50, 100, 150 y 200 mg. Tramal se indexa en tramadol y Tramal Long en liberación prolongada. También se agrega tramadol/paracetamol 37,5/325 mg (Zaldiar).
+- Bioflora: Saccharomyces boulardii 250 mg, cápsulas y sobres. Lactoflora: mezcla de probióticos y prebióticos en cápsulas y sobres de 1 g; no se inventa una concentración UFC para las cápsulas. BioGaia Protectis: L. reuteri DSM 17938, 100 millones UFC por 5 gotas, frasco 5 mL. Enterogermina: Bacillus clausii, 2000 millones de esporas/5 mL, suspensión oral.
+- Se agrega paracetamol 100 mg/mL en gotas orales. Las gotas precargan la vía oral y dejan la dosis vacía: no ofrecen volúmenes genéricos ni convierten gotas a mL.
+- La etiqueta Benzodiacepina se muestra únicamente en los productos identificados como tales; se retira la casilla general.
+
+Cada presentación conserva su fuente en `recetaPresentaciones.json`. BioGaia se contrastó además con la ficha comercial chilena https://beta.cruzverde.cl/biogaia-lactobacillus-reuteri-0-ufc-gotas-5-ml/258395.html ; Lactoflora cápsulas con https://www.mdsediciones.cl/producto/12854/lactoflora ; Dipatropin con https://www.lpasteur.cl/seccion/productos/atropina/ . Las referencias a marcas no implican que todas las formas genéricas estén comercializadas bajo cada marca.

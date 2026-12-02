@@ -13,6 +13,26 @@ const TOPIC_PAGES = ['TopicDetail', 'Category'];
 const WORK_TAB_ENABLED = false;
 const LAST_TOPIC_KEY = 'salud_bulnes_last_topic_url';
 
+// Campos donde se escribe texto: mientras uno tiene el foco, la barra inferior se esconde
+// para no tapar lo que se está escribiendo.
+const NON_TEXT_INPUTS = new Set(['button', 'checkbox', 'radio', 'range', 'color', 'file', 'submit', 'reset', 'image', 'hidden']);
+const isTypingTarget = el => {
+  if (!el || el === document.body) return false;
+  if (el.isContentEditable || el.tagName === 'TEXTAREA') return true;
+  return el.tagName === 'INPUT' && !NON_TEXT_INPUTS.has((el.type || 'text').toLowerCase());
+};
+function useTyping() {
+  const [typing, setTyping] = useState(false);
+  useEffect(() => {
+    // focusout se dispara antes de que el siguiente campo reciba el foco: se revisa en el siguiente tick.
+    const update = () => window.setTimeout(() => setTyping(isTypingTarget(document.activeElement)), 0);
+    document.addEventListener('focusin', update);
+    document.addEventListener('focusout', update);
+    return () => { document.removeEventListener('focusin', update); document.removeEventListener('focusout', update); };
+  }, []);
+  return typing;
+}
+
 export default function Layout({ children, currentPageName }) {
   const location = useLocation();
   const [lastTopicUrl, setLastTopicUrl] = useState(
@@ -28,6 +48,7 @@ export default function Layout({ children, currentPageName }) {
   }, [location, currentPageName]);
 
   const isOnTopicPage = TOPIC_PAGES.includes(currentPageName);
+  const typing = useTyping();
 
   const navItems = [
     { name: 'Inicio', page: 'Home', icon: Home, to: createPageUrl('Home') },
@@ -51,7 +72,9 @@ export default function Layout({ children, currentPageName }) {
       <PacienteGeneralButton />
       <nav
         aria-label="Navegación principal"
-        className="fixed bottom-5 left-1/2 z-[60] hidden -translate-x-1/2 items-center gap-1 rounded-full border border-white/45 bg-white/60 p-1.5 shadow-[0_18px_45px_rgba(15,23,42,0.16)] backdrop-blur-2xl supports-[backdrop-filter]:bg-white/45 md:flex print:hidden"
+        aria-hidden={typing || undefined}
+        inert={typing ? '' : undefined}
+        className={`fixed bottom-5 left-1/2 z-[60] hidden -translate-x-1/2 items-center gap-1 rounded-full border border-white/45 bg-white/60 p-1.5 shadow-[0_18px_45px_rgba(15,23,42,0.16)] backdrop-blur-2xl transition-[transform,opacity] duration-200 ease-out supports-[backdrop-filter]:bg-white/45 motion-reduce:transition-none md:flex print:hidden ${typing ? 'pointer-events-none translate-y-[calc(100%+1.5rem)] opacity-0' : ''}`}
       >
         {navItems.map((item) => {
           const isActive = item.active ?? currentPageName === item.page;
@@ -76,7 +99,7 @@ export default function Layout({ children, currentPageName }) {
       </nav>
 
       {/* Mobile bottom navigation */}
-      <nav className="mobile-bottom-nav md:hidden print:hidden fixed bottom-0 left-0 right-0 bg-white/95 border-t border-slate-200 z-50 px-2 backdrop-blur-xl">
+      <nav aria-hidden={typing || undefined} inert={typing ? '' : undefined} className={`mobile-bottom-nav md:hidden print:hidden fixed bottom-0 left-0 right-0 bg-white/95 border-t border-slate-200 z-50 px-2 backdrop-blur-xl transition-transform duration-200 ease-out motion-reduce:transition-none ${typing ? 'pointer-events-none translate-y-full' : ''}`}>
         <div className="flex justify-around gap-1">
           {navItems.map((item) => {
             const isActive = item.active ?? currentPageName === item.page;

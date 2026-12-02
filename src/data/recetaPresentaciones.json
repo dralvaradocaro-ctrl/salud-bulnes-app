@@ -243,6 +243,10 @@
     {
       "texto": "125 mg/5mL · jarabe",
       "fuente": "arsenal-bulnes"
+    },
+    {
+      "texto": "100 mg/mL · solución para gotas orales · frasco 15 mL",
+      "fuente": "https://www.laboratoriochile.cl/producto/paracetamol-100-mg-ml/"
     }
   ],
   "Metamizol": [
@@ -1151,6 +1155,18 @@
     {
       "texto": "2 mg · comprimido",
       "fuente": "https://www.ispch.cl/folleto/ravotril-comprimidos-2-mg/"
+    },
+    {
+      "texto": "0,5 mg · comprimido",
+      "fuente": "https://www.laboratoriochile.cl/producto/clonazepam-05-mg/"
+    },
+    {
+      "texto": "1 mg · comprimido",
+      "fuente": "https://www.ispch.cl/informacion-al-profesional-v2/page/239/"
+    },
+    {
+      "texto": "2,5 mg/mL · solución para gotas orales",
+      "fuente": "https://www.ispch.cl/folleto/ravotril-solucion-para-gotas-orales-25-mgml/"
     }
   ],
   "Alprazolam": [
@@ -1347,6 +1363,86 @@
     {
       "texto": "4 mg · comprimido",
       "fuente": "https://registrosanitario.ispch.gob.cl/Ficha.aspx?RegistroISP=F-16094%2F22"
+    }
+  ],
+  "Atropina / papaverina": [
+    {
+      "texto": "0,5 mg / 40 mg · comprimido",
+      "fuente": "https://www.laboratoriochile.cl/producto/dolospam-2/"
+    }
+  ],
+  "Tramadol": [
+    {
+      "texto": "50 mg · cápsula",
+      "fuente": "https://registrosanitario.ispch.gob.cl/Ficha.aspx?RegistroISP=F-14031%2F24"
+    },
+    {
+      "texto": "100 mg/mL · solución para gotas orales · frasco 10 mL",
+      "fuente": "https://registrosanitario.ispch.gob.cl/Ficha.aspx?RegistroISP=F-13761%2F24"
+    },
+    {
+      "texto": "100 mg/mL · solución para gotas orales · frasco 20 mL",
+      "fuente": "https://www.laboratoriochile.cl/wp-content/uploads/2026/01/Laboratorio-Chile-Politica-comercial-01-Enero-2026.pdf"
+    },
+    {
+      "texto": "100 mg/2 mL · solución inyectable",
+      "fuente": "https://registrosanitario.ispch.gob.cl/Ficha.aspx?RegistroISP=F-578%2F23"
+    }
+  ],
+  "Tramadol liberación prolongada": [
+    {
+      "texto": "50 mg · comprimido recubierto de liberación prolongada",
+      "fuente": "https://www.grunenthal.cl/-/media/projects/corporatewebsite/cl/pdf/legal/chile-precios-grt.pdf?rev=61ccf36823d345188b2dc7dd0671b3bd"
+    },
+    {
+      "texto": "100 mg · comprimido recubierto de liberación prolongada",
+      "fuente": "https://www.grunenthal.cl/-/media/projects/corporatewebsite/cl/pdf/legal/chile-precios-grt.pdf?rev=61ccf36823d345188b2dc7dd0671b3bd"
+    },
+    {
+      "texto": "150 mg · comprimido recubierto de liberación prolongada",
+      "fuente": "https://www.grunenthal.cl/-/media/projects/corporatewebsite/cl/pdf/legal/chile-precios-grt.pdf?rev=61ccf36823d345188b2dc7dd0671b3bd"
+    },
+    {
+      "texto": "200 mg · comprimido recubierto de liberación prolongada",
+      "fuente": "https://www.grunenthal.cl/-/media/projects/corporatewebsite/cl/pdf/legal/chile-precios-grt.pdf?rev=61ccf36823d345188b2dc7dd0671b3bd"
+    }
+  ],
+  "Tramadol / paracetamol": [
+    {
+      "texto": "37,5 mg / 325 mg · comprimido recubierto",
+      "fuente": "https://www.laboratoriochile.cl/productos/?filterType=all&query=paracetamol"
+    }
+  ],
+  "Bioflora (Saccharomyces boulardii)": [
+    {
+      "texto": "250 mg · cápsula",
+      "fuente": "https://registrosanitario.ispch.gob.cl/Ficha.aspx?RegistroISP=B-1941%2F26"
+    },
+    {
+      "texto": "250 mg · polvo para suspensión oral en sobre",
+      "fuente": "https://registrosanitario.ispch.gob.cl/Ficha.aspx?RegistroISP=B-941%2F25"
+    }
+  ],
+  "Lactoflora (probióticos y prebióticos)": [
+    {
+      "texto": "Mezcla de probióticos y prebióticos · polvo para suspensión oral · sobre 1 g",
+      "fuente": "https://eurofarma.cl/productos/lactoflora"
+    },
+    {
+      "texto": "Mezcla de probióticos y prebióticos · cápsula · envase 30 cápsulas",
+      "fuente": "https://www.mdsediciones.cl/producto/12854/lactoflora"
+    }
+  ],
+  "BioGaia Protectis (L. reuteri DSM 17938)": [
+    {
+      "texto": "100 millones UFC/5 gotas · gotas orales · frasco 5 mL",
+      "fuente": "https://uy.medicines.abbott/wp-content/uploads/2025/10/biogaia-gotas.pdf"
+    }
+  ],
+  "Enterogermina (Bacillus clausii)": [
+    {
+      "texto": "2000 millones de esporas/5 mL · suspensión oral · frasco 5 mL",
+      "fuente": "https://www.campus.sanofi/dam/jcr%3Afa0c0832-9988-4615-ba63-b262dfe1e7cc/Enterogermina2B.pdf"
     }
   ]
 }

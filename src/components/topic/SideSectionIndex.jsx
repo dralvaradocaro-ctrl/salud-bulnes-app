@@ -8,7 +8,7 @@ const SCROLL_GAP = 12;
 // (700–1400 ms) con una curva que acelera y frena suave; se cancela si el usuario mueve la página.
 const easeInOutCubic = t => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 let cancelScroll = null;
-function smoothScrollTo(top) {
+export function smoothScrollTo(top) {
   cancelScroll?.();
   const start = window.scrollY;
   const distance = top - start;

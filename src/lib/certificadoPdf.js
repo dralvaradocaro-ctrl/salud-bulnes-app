@@ -2,6 +2,8 @@
 // Tipografía Helvetica: es la fuente base del PDF metricamente equivalente a Arial
 // (los visores la sustituyen por Arial), evita embeber una fuente con licencia.
 import { jsPDF } from 'jspdf';
+import { escribirFormatoCertificado } from '@/lib/certificadoFormato';
+import { medicoCompleto, puedeUsarFirma } from '@/lib/medicoDocumento';
 import { sanitizeJsPdf } from '@/lib/pdfText';
 
 export const INSTITUCIONES = {
@@ -65,6 +67,9 @@ async function loadImage(src) {
  * @returns {Promise<jsPDF>}
  */
 export async function buildCertificadoPdf(cert) {
+  const medico = cert.medicoDatos || MEDICO;
+  if (!medicoCompleto(medico)) throw new Error('Completa los datos del médico.');
+  const firmar = cert.incluirFirmaElectronica !== false && puedeUsarFirma(medico);
   // A4 real: evita que impresoras configuradas en A4 recorten el pie de una
   // página creada originalmente como Carta.
   const doc = sanitizeJsPdf(new jsPDF({ unit: 'pt', format: 'a4' }));
@@ -176,7 +181,9 @@ export async function buildCertificadoPdf(cert) {
   // la zona de firmas solo se reserva en la hoja final.
   const BODY_BOTTOM = PAGE_FOOTER_Y - 30;
   const SIGNATURE_LIMIT = LINE_Y - ESPACIO_FIRMA - 24;
-  parrafos.forEach((p) => {
+  if (cert.formato?.ops) {
+    y = escribirFormatoCertificado(doc, cert.formato, { x: M, y, ancho: CW, fondo: BODY_BOTTOM, nuevaPagina: () => { doc.addPage('a4'); return M; } });
+  } else parrafos.forEach((p) => {
     const lines = doc.splitTextToSize(p.trim() || ' ', CW);
     lines.forEach((line, i) => {
       // El texto nunca se reduce para hacerlo caber. Si alcanza el pie de la
@@ -197,7 +204,7 @@ export async function buildCertificadoPdf(cert) {
   if (y > SIGNATURE_LIMIT) { doc.addPage('a4'); y = M; }
 
   // ── Recuadro de firma electrónica ────────────────────────────────────
-  if (cert.incluirFirmaElectronica !== false) {
+  if (firmar) {
     doc.setDrawColor(190, 198, 210);
     doc.setLineWidth(0.7);
     doc.rect(M, SELLO_TOP, SELLO_W, SELLO_H);
@@ -210,11 +217,11 @@ export async function buildCertificadoPdf(cert) {
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(10);
     doc.setTextColor(15, 23, 42);
-    doc.text(MEDICO.nombre.toUpperCase(), stx, SELLO_TOP + 28);
+    doc.text(medico.nombre.toUpperCase(), stx, SELLO_TOP + 28);
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(7.5);
     doc.setTextColor(70, 80, 95);
-    doc.text(`RUT: ${MEDICO.rut}`, stx, SELLO_TOP + 40);
+    doc.text(`RUT: ${medico.rut}`, stx, SELLO_TOP + 40);
     doc.text(`Fecha: ${cert.emitidoEn || fechaLarga(cert.fecha)}`, stx, SELLO_TOP + 51);
     doc.setFontSize(6.5);
     doc.setTextColor(140, 150, 165);
@@ -226,7 +233,7 @@ export async function buildCertificadoPdf(cert) {
   // ── Firma manuscrita (si la institución la tiene) + línea con los datos ─
   const FIRMA_CX = W - M - 110; // eje de la columna derecha
 
-  if (centro.firma) {
+  if (firmar && centro.firma) {
     try {
       const firma = await loadImage(centro.firma);
       const fw = 190;
@@ -241,11 +248,11 @@ export async function buildCertificadoPdf(cert) {
   doc.line(FIRMA_CX - 110, LINE_Y, FIRMA_CX + 110, LINE_Y);
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(11);
-  doc.text(MEDICO.nombre, FIRMA_CX, LINE_Y + 18, { align: 'center' });
+  doc.text(medico.nombre, FIRMA_CX, LINE_Y + 18, { align: 'center' });
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(9.5);
-  doc.text(`${MEDICO.titulo} · RUT ${MEDICO.rut}`, FIRMA_CX, LINE_Y + 32, { align: 'center' });
-  if (!centro.firma) {
+  doc.text(`${medico.titulo} · RUT ${medico.rut}`, FIRMA_CX, LINE_Y + 32, { align: 'center' });
+  if (!firmar || !centro.firma) {
     doc.setFontSize(7.5);
     doc.setTextColor(140, 150, 165);
     doc.text('Firma y timbre', FIRMA_CX, LINE_Y + 44, { align: 'center' });

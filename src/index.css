@@ -654,3 +654,11 @@
 ::highlight(arsenal-med-hover) {
   background-color: rgb(16 185 129 / 0.2);
 }
+
+/* Citas de las notas del equipo PSCV dentro de los protocolos (ProtocolNotes). */
+::highlight(pscv-note) {
+  background-color: rgb(251 191 36 / 0.28);
+}
+::highlight(pscv-note-focus) {
+  background-color: rgb(245 158 11 / 0.55);
+}
