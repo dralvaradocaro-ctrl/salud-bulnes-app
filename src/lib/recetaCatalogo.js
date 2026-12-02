@@ -1,3 +1,4 @@
+import minsal from '@/data/recetaMinsal.json';
 import presentaciones from '@/data/recetaPresentaciones.json';
 import comerciales from '@/data/recetaComerciales.json';
 import { esBenzodiacepina, cantidadControlada } from '@/lib/recetaControlados';
@@ -26,9 +27,26 @@ const grupos = {
   'Oftalmología · Otorrino': 'Carboximetilcelulosa oftálmica|Hipromelosa oftálmica|Tobramicina oftálmica|Moxifloxacino oftálmico|Olopatadina oftálmica|Timolol oftálmico|Latanoprost oftálmico|Ciprofloxacino ótico|Cloruro de sodio nasal',
   'Vitaminas · Otros': 'Ácido fólico|Sulfato ferroso|Hierro polimaltosado|Cianocobalamina|Colecalciferol|Calcio carbonato|Calcio / vitamina D|Alopurinol|Colchicina|Alendronato|Ivermectina|Albendazol|Mebendazol',
 };
-export const RECETA_CATEGORIAS = Object.keys(grupos);
-export const RECETA_CATALOGO = Object.entries(grupos).flatMap(([categoria, nombres]) => nombres.split('|').map(nombre => ({ nombre, categoria, comerciales: comerciales[nombre] || [], presentaciones: (presentaciones[nombre] || []).map(p => p.texto) })));
+export const RECETA_CATEGORIAS = [...Object.keys(grupos), 'Listado MINSAL'];
+const catalogoLocal = Object.entries(grupos).flatMap(([categoria, nombres]) => nombres.split('|').map(nombre => ({ nombre, categoria, comerciales: comerciales[nombre] || [], presentaciones: (presentaciones[nombre] || []).map(p => p.texto) })));
 export const normalizarBusqueda = value => value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim();
+// Mantener el texto completo evita separar incorrectamente combinaciones o concentraciones.
+// La condición de venta se conserva como dato de origen, no como regla de validación.
+const nombresLocales = new Set(catalogoLocal.map(item => normalizarBusqueda(item.nombre)));
+const registrosMinsal = new Map();
+for (const registro of minsal.registros) {
+  const key = normalizarBusqueda(registro.nombre);
+  if (nombresLocales.has(key) || registrosMinsal.has(key)) continue;
+  registrosMinsal.set(key, {
+    nombre: registro.nombre,
+    categoria: 'Listado MINSAL',
+    comerciales: [],
+    presentaciones: [],
+    fuente: minsal.fuente,
+    condicionVentaFuente: registro.condicionVenta,
+  });
+}
+export const RECETA_CATALOGO = [...catalogoLocal, ...registrosMinsal.values()];
 const indiceBusqueda = new Map(RECETA_CATALOGO.map(item => [item.nombre, normalizarBusqueda(`${item.nombre} ${item.categoria} ${item.comerciales.join(' ')} ${item.presentaciones.join(' ')}`).replace(/(\d),(\d)/g, '$1.$2').replace(/[/·-]/g, ' ')]));
 export const hoyChile = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Santiago' }).format(new Date());
 export function textoDosis(item) {

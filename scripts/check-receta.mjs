@@ -7,7 +7,14 @@ try {
   globalThis.fetch = async path => new Response(await readFile(new URL(`../public${path}`, import.meta.url)));
   const { buildRecetaPdf } = await server.ssrLoadModule('/src/lib/recetaPdf.js');
   const { RECETA_CATALOGO, normalizarBusqueda, buscarMedicamentos, FRECUENCIAS_RECETA, opcionesDosis, textoMedicamento, precargaPresentacion, actualizarPresentacion } = await server.ssrLoadModule('/src/lib/recetaCatalogo.js');
-  assert.ok(RECETA_CATALOGO.length >= 224);
+  assert.ok(RECETA_CATALOGO.length > 3500);
+  const minsal = buscarMedicamentos('acetazolamida 250').find(m => m.fuente);
+  assert.equal(minsal.nombre, 'acetazolamida 250 mg comprimido');
+  assert.deepEqual(minsal.presentaciones, []);
+  assert.equal(precargaPresentacion('').dosis, '');
+  const combinacion = buscarMedicamentos('ezetimiba 10 simvastatina 10').find(m => m.fuente);
+  assert.equal(combinacion.nombre, 'ezetimiba 10 mg + simvastatina 10 mg comprimido');
+  assert.equal(new Set(RECETA_CATALOGO.map(m => normalizarBusqueda(m.nombre))).size, RECETA_CATALOGO.length);
   const { textoDosis } = await server.ssrLoadModule('/src/lib/recetaCatalogo.js');
   const gotas = { nombre: 'Tramadol', presentacion: '100 mg/mL · solución para gotas orales', dosis: '5' };
   assert.equal(textoDosis(gotas), '5 gotas');

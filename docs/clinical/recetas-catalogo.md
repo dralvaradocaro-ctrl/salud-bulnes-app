@@ -42,3 +42,20 @@ No se precarga dosis para metotrexato ni se ofrecen fracciones/comprimidos como 
 - La etiqueta Benzodiacepina se muestra únicamente en los productos identificados como tales; se retira la casilla general.
 
 Cada presentación conserva su fuente en `recetaPresentaciones.json`. BioGaia se contrastó además con la ficha comercial chilena https://beta.cruzverde.cl/biogaia-lactobacillus-reuteri-0-ufc-gotas-5-ml/258395.html ; Lactoflora cápsulas con https://www.mdsediciones.cl/producto/12854/lactoflora ; Dipatropin con https://www.lpasteur.cl/seccion/productos/atropina/ . Las referencias a marcas no implican que todas las formas genéricas estén comercializadas bajo cada marca.
+
+## Lista pública de Prescripción MINSAL
+
+Se incorpora la lista de 3.576 registros `display / condicion_de_venta` incrustada en
+https://prescripcion-receta.minsal.cl/js/app.js, consultada el 2 de diciembre de 2026.
+El portal la utiliza para resolver condiciones de venta; no es una exportación completa
+del buscador Semantikos, cuya consulta requiere autenticación.
+
+Los registros complementan el catálogo local, conservan el nombre completo (incluidas
+concentraciones, combinaciones y forma) y eliminan duplicados por nombre normalizado.
+No se infieren dosis, vías, equivalencias de marcas ni pautas de administración.
+La condición de venta se conserva como metadato de origen sin cambiar las validaciones existentes.
+
+Actualizar desde una copia del JavaScript público:
+`node scripts/import-receta-minsal.mjs /ruta/app.js`.
+El importador extrae solo objetos literales, no ejecuta el código externo y conserva
+URL, fecha y SHA-256 de la fuente en `src/data/recetaMinsal.json`.
