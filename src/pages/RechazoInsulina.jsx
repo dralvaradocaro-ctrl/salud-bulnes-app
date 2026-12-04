@@ -7,7 +7,7 @@ import { hoyChile } from '@/lib/recetaCatalogo';
 import { formatRut } from '@/lib/rut-ges';
 import { INSTITUCIONES } from '@/lib/certificadoPdf';
 import { usePacienteGeneral } from '@/lib/PacienteGeneral';
-import { TITULO_RECHAZO, MOTIVOS_INSULINA, PASOS_RECHAZO, AVISO_RECHAZO, MEMORIA_DAPA, textoConstancia, farmacosRechazo, validarRechazo, buildRechazoInsulinaPdf } from '@/lib/rechazoInsulina';
+import { ACCIONES_RECHAZO, CONOCIMIENTO_RECHAZO, ALERTA_RECHAZO, TITULO_RECHAZO, MOTIVOS_INSULINA, PASOS_RECHAZO, AVISO_RECHAZO, MEMORIA_DAPA, textoConstancia, farmacosRechazo, validarRechazo, buildRechazoInsulinaPdf } from '@/lib/rechazoInsulina';
 import { toast } from 'sonner';
 
 const estilo = 'mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2';
@@ -54,7 +54,7 @@ function RechazoInsulina() {
         <Check checked={d.confirmado} onChange={cambiar('confirmado')}>Confirmo que se realizó la educación descrita, se explicaron beneficios, riesgos y alternativas, y el usuario manifestó rechazo actual a la insulina.</Check></section>
         <section className={panel}><h2 className="font-semibold">Derivación y seguimiento</h2>
           <p className="text-sm text-slate-600">Los cuatro pasos y las casillas de los fármacos indicados se imprimen vacíos para completarlos a mano. Aquí solo se prepara la indicación médica.</p>
-          <ol className="space-y-3 text-sm">{PASOS_RECHAZO.map((p, i) => <li key={p}><span aria-hidden="true">☐ </span>{i + 1}. {p}</li>)}</ol>
+          <ol className="space-y-3 text-sm">{PASOS_RECHAZO.map((p, i) => <li key={p}><span aria-hidden="true">☐ </span><strong>{i + 1}. {ACCIONES_RECHAZO[i]}</strong><p className="ml-5">{p}</p></li>)}</ol>
           <Check checked={d.ordenCargada} onChange={cambiar('ordenCargada')}>Confirmo que la orden de laboratorio está cargada en sistema.</Check>
         </section>
         <section className={panel}><h2 className="font-semibold">Alternativa indicada por el médico</h2>
@@ -73,11 +73,12 @@ function RechazoInsulina() {
         <section aria-label="Vista previa del documento" className="space-y-5 break-words rounded-lg border bg-white p-6 shadow-sm">
           <div className="flex items-center gap-3 border-b-2 border-teal-800 pb-4"><img alt="Logo Hospital de Bulnes" src={INSTITUCIONES.bulnes.logo} className="h-16 w-16 object-contain" /><div className="text-sm font-semibold">{INSTITUCIONES.bulnes.nombre}<p className="mt-1 text-xs text-slate-500">POLICLÍNICO · PSCV</p></div></div>
           <h2 className="text-center text-lg font-bold">{TITULO_RECHAZO}</h2><p className="text-sm leading-relaxed">{textoConstancia(d)}</p>
-          <h3 className="font-semibold">Plan de derivación y seguimiento</h3>
-          {PASOS_RECHAZO.map((p, i) => <div key={p} className="text-sm leading-relaxed"><p>☐ {i + 1}. {p}</p>{i === 2 && <ul className="ml-6 mt-2 space-y-1">{farmacosRechazo(d).map(f => <li key={f}>☐ {f}</li>)}</ul>}{i === 3 && d.ordenCargada && <p className="mt-2 font-medium">Orden de laboratorio cargada en sistema.</p>}</div>)}
+          <h3 className="font-semibold">Plan de derivación y seguimiento</h3><p className="text-xs text-slate-500">Las casillas se completan a mano al realizar cada paso.</p>
+          {PASOS_RECHAZO.map((p, i) => <div key={p} className="text-sm leading-relaxed"><p className="font-bold">☐ {i + 1}. {ACCIONES_RECHAZO[i]}</p><p className="ml-5">{p}</p>{i === 2 && <ul className="ml-6 mt-2 space-y-1">{farmacosRechazo(d).map(f => <li key={f} className="font-bold">☐ {f}</li>)}</ul>}{i === 3 && d.ordenCargada && <p className="mt-2 font-medium">Orden de laboratorio cargada en sistema.</p>}</div>)}
           <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm"><strong>Importante</strong><p className="mt-1">{AVISO_RECHAZO}</p></div>
-          <p className="text-sm">El control dentro de 3 meses no reemplaza una evaluación anticipada si hay deterioro clínico. Ante vómitos persistentes, dificultad respiratoria o alteración de conciencia, acudir a Urgencia.</p>
+          <p className="text-sm">{ALERTA_RECHAZO}</p>
           <div className="pt-6 text-center text-sm"><p className="font-semibold">{d.medico.nombre}</p><p>{d.medico.titulo} · RUT {d.medico.rut}</p><p className="mt-5 border-t pt-2">Firma y timbre del médico</p></div>
+          <div className="space-y-3 border-t pt-5 text-sm"><h3 className="font-bold">TOMÉ CONOCIMIENTO · USUARIO</h3><p>{CONOCIMIENTO_RECHAZO}</p><div className="grid grid-cols-2 gap-4 pt-8"><p className="border-t border-slate-400 pt-2">Firma del usuario</p><p className="border-t border-slate-400 pt-2">Fecha</p></div><p>Nombre: {d.paciente || '________________'} · RUT: {d.rut || '________________'}</p></div>
         </section>
         <div className={panel}><Button disabled={!!errores.length || generando} onClick={descargar}>{generando ? 'Generando…' : 'Descargar PDF'}</Button>{errores.length > 0 && <ul className="list-disc space-y-1 pl-4 text-sm text-slate-600">{errores.map(e => <li key={e}>{e}</li>)}</ul>}</div>
       </aside>

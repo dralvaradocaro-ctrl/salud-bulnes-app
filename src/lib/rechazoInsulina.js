@@ -10,17 +10,25 @@ export const MOTIVOS_INSULINA = [
   'hiperglicemia sintomática con pérdida de peso involuntaria',
   'descompensación clínica que requiere insulinoterapia según evaluación médica',
 ];
-export const PASOS_RECHAZO = [
-  'Educación con Enfermería: acudir directamente a box 6 y/o SOME para coordinar educación sobre insulinoterapia.',
-  'Solicitar en SOME hora con químico farmacéutico y conservar el comprobante de la hora. Si no hay agenda disponible, informar al equipo y volver a solicitarla cuando se habilite.',
-  'Retirar en Farmacia la alternativa farmacológica indicada por el médico, previa verificación de los requisitos del flujo vigente. La entrega de vildagliptina por rechazo de insulina requiere educación con Enfermería registrada y derivación a químico farmacéutico.',
-  'Acudir a control médico en Policlínico de Descompensados dentro de 3 meses para evaluar la respuesta farmacológica. Acudir a principios del mes del control a Laboratorio para realizar el examen de sangre indicado.',
+export const ACCIONES_RECHAZO = [
+  'Educación con Enfermería',
+  'Solicitar hora con químico farmacéutico',
+  'Retirar medicamentos en Farmacia',
+  'Control médico dentro de 3 meses',
 ];
-export const AVISO_RECHAZO = 'La alternativa farmacológica NO reemplaza la indicación de insulina. Su continuidad está supeditada a la reevaluación clínica y a la asistencia a los controles y actividades educativas indicados. El incumplimiento deberá ser evaluado por el equipo y podrá condicionar futuros retiros conforme al flujo vigente. La falta de agenda no se considerará inasistencia ni impedirá por sí sola la entrega. No suspenda ni modifique el tratamiento por cuenta propia.';
+export const PASOS_RECHAZO = [
+  'Acudir directamente a box 6 y/o SOME.',
+  'Acudir a SOME y conservar el comprobante de la hora.',
+  'Según indicación médica. Para vildagliptina: educación con Enfermería registrada y derivación a QF.',
+  'En Policlínico de Descompensados. Realizar exámenes en Laboratorio a principios del mes del control.',
+];
+export const AVISO_RECHAZO = 'Estos medicamentos NO reemplazan la insulina. Su continuidad requiere controles, educación y reevaluación médica; el incumplimiento puede condicionar futuros retiros tras evaluación del equipo. La falta de agenda no constituye inasistencia ni impide por sí sola la entrega. No modifique el tratamiento por cuenta propia.';
+export const CONOCIMIENTO_RECHAZO = 'Tomé conocimiento de la indicación de insulina, los riesgos de rechazarla y el plan de seguimiento explicado.';
+export const ALERTA_RECHAZO = 'No espere al control si empeora. Ante vómitos persistentes, dificultad respiratoria o alteración de conciencia, acuda a Urgencia.';
 export const MEMORIA_DAPA = 'Flujo PSCV aprobado: no iniciar dapagliflozina con HbA1c ≥ 10 %. Si ya la utiliza, una HbA1c ≥ 10 % no determina por sí sola el cierre de receta; el médico debe reevaluar el tratamiento.';
 const fecha = value => value ? fechaLarga(value) : '________';
 export function textoConstancia(d) {
-  return `El médico que suscribe certifica que se explicó y educó al usuario ${d.paciente || '________'}, RUT ${d.rut || '________'}, el día ${fecha(d.fecha)}, respecto de su indicación médica de insulinoterapia por ${d.motivo || '________'}${d.otroMotivo ? '. Antecedentes adicionales: ' + d.otroMotivo : ''}. Se explicaron los beneficios esperados, los riesgos de no iniciar insulina y las limitaciones de las alternativas farmacológicas. El usuario manifiesta su rechazo actual a iniciar insulinoterapia. Cuenta con examen de hemoglobina glicosilada del ${fecha(d.fechaHba1c)}, con resultado de ${d.hba1c || '____'} %. Por lo anterior, en base al flujo vigente, se indican las siguientes acciones. Las casillas se completan a mano en el documento impreso a medida que se realizan.`;
+  return `El médico que suscribe certifica que el ${fecha(d.fecha)} explicó y educó a ${d.paciente || '________'}, RUT ${d.rut || '________'}, sobre su indicación de insulinoterapia por ${d.motivo || '________'}. Informados los beneficios, riesgos del rechazo y límites de las alternativas, el usuario rechaza actualmente iniciar insulina. HbA1c: ${d.hba1c || '____'} % del ${fecha(d.fechaHba1c)}.${d.otroMotivo ? ' Antecedentes: ' + d.otroMotivo : ''}`;
 }
 export function farmacosRechazo(d) {
   return [
@@ -64,18 +72,27 @@ export async function buildRechazoInsulinaPdf(d) {
   escribir(TITULO_RECHAZO, true, 12);
   escribir(textoConstancia(d));
   escribir('PLAN DE DERIVACIÓN Y SEGUIMIENTO', true);
+  escribir('Las casillas se completan a mano al realizar cada paso.', false, 9);
   PASOS_RECHAZO.forEach((paso, i) => {
-    escribir(`[   ] ${i + 1}. ${paso}`);
-    if (i === 2) farmacosRechazo(d).forEach(f => escribir('[   ] ' + f, false, 10, 6));
+    escribir(`[   ] ${i + 1}. ${ACCIONES_RECHAZO[i]}`, true);
+    escribir(paso, false, 10, 6);
+    if (i === 2) farmacosRechazo(d).forEach(f => escribir('[   ] ' + f, true, 10, 6));
     if (i === 3 && d.ordenCargada) escribir('Orden de laboratorio cargada en sistema.', false, 10, 6);
   });
   escribir('IMPORTANTE', true); escribir(AVISO_RECHAZO, false, 9);
-  escribir('El control dentro de 3 meses no reemplaza una evaluación anticipada si hay deterioro clínico. Ante vómitos persistentes, dificultad respiratoria o alteración de conciencia, acudir a Urgencia.', false, 9);
+  escribir(ALERTA_RECHAZO, false, 9);
   if (y > 245) { pdf.addPage(); y = 24; }
   y += 8;
   escribir(d.medico.nombre, true);
   escribir(`${d.medico.titulo} · RUT ${d.medico.rut}`);
   escribir('Firma y timbre del médico: __________________________________', false, 9);
+  if (y > 233) { pdf.addPage(); y = 24; }
+  y += 6;
+  escribir('TOMÉ CONOCIMIENTO · USUARIO', true);
+  escribir(CONOCIMIENTO_RECHAZO, false, 9);
+  y += 7;
+  escribir('Firma del usuario: ________________________    Fecha: __________________', false, 9);
+  escribir(`Nombre: ${d.paciente} · RUT ${d.rut}`, false, 9);
   for (let n = 1; n <= pdf.getNumberOfPages(); n++) {
     pdf.setPage(n); pdf.setFontSize(8); pdf.setTextColor(100);
     pdf.text(`PSCV Bulnes · ${d.fecha} · Página ${n} de ${pdf.getNumberOfPages()}`, 16, 288);
