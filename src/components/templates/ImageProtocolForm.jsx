@@ -7,58 +7,9 @@ import { Textarea } from '@/components/ui/textarea';
 import { X, Download, Loader2 } from 'lucide-react';
 import { format } from 'date-fns';
 import { getMultiPrefill } from '@/lib/multiTemplatePrefill';
-import {
-  Document, Packer, Paragraph, TextRun, AlignmentType,
-  Table, TableRow, TableCell, WidthType, BorderStyle,
-} from 'docx';
-
-const SINGLE = { style: BorderStyle.SINGLE, size: 4, color: '000000' };
-const NONE   = { style: BorderStyle.NONE,   size: 0, color: 'FFFFFF' };
-
-const allBorders = { top: SINGLE, bottom: SINGLE, left: SINGLE, right: SINGLE };
-const noBorders  = { top: NONE,   bottom: NONE,   left: NONE,   right: NONE   };
-
-const FONT = 'Arial';
-const SZ   = 22; // 11 pt (half-points)
-
-// Cell padding — increased for breathing room
-const cellPad = { top: 100, bottom: 100, left: 140, right: 140 };
-
-function run(text, bold = false) {
-  return new TextRun({ text, bold, size: SZ, font: FONT });
-}
-
-function labelCell(text, widthPct, opts = {}) {
-  return new TableCell({
-    width: { size: widthPct, type: WidthType.PERCENTAGE },
-    columnSpan: opts.span,
-    margins: cellPad,
-    borders: opts.borders || allBorders,
-    children: [
-      new Paragraph({ children: [run(text, true)] }),
-    ],
-  });
-}
-
-function valueCell(text, widthPct, opts = {}) {
-  const lines = (text || '').split('\n').filter(l => l.trim());
-  const paragraphs = lines.length > 0
-    ? lines.map(l => new Paragraph({ children: [run(l)] }))
-    : [new Paragraph({ children: [run('')] })];
-  return new TableCell({
-    width: { size: widthPct, type: WidthType.PERCENTAGE },
-    columnSpan: opts.span,
-    margins: cellPad,
-    borders: opts.borders || allBorders,
-    children: paragraphs,
-  });
-}
-
-function emptyLines(n) {
-  return Array.from({ length: n }, () =>
-    new Paragraph({ children: [run('')] })
-  );
-}
+import { Packer } from 'docx';
+import { buildImageProtocolDocx } from '@/lib/imageProtocolDocument';
+import { buildImageProtocolPdf } from '@/lib/imageProtocolPdf';
 
 const EXAMS = [
   // ── Radiografías ──────────────────────────────────────────────────────
@@ -293,168 +244,15 @@ export default function ImageProtocolForm({ onClose, embedded = false }) {
 
   const set = (field) => (e) => setFormData(prev => ({ ...prev, [field]: e.target.value }));
 
-  const generateDocument = async () => {
+  const generateDocument = async (tipo = 'docx') => {
     setIsGenerating(true);
     try {
-      const dateStr   = format(new Date(), 'dd/MM/yyyy');
-      const birthStr  = formData.patientBirthDate
-        ? format(new Date(formData.patientBirthDate + 'T00:00:00'), 'dd-MM-yyyy')
-        : '';
-      const ageStr    = formData.patientAge ? `${formData.patientAge} años` : '';
-      const doctorUC  = formData.doctorName.toUpperCase();
-
-      // ── Header table (title left, AISLAMIENTO/FECHA right) ──────────────
-      const headerTable = new Table({
-        width: { size: 100, type: WidthType.PERCENTAGE },
-        borders: noBorders,
-        rows: [
-          new TableRow({
-            children: [
-              // Left: titles
-              new TableCell({
-                width: { size: 70, type: WidthType.PERCENTAGE },
-                borders: noBorders,
-                children: [
-                  new Paragraph({
-                    children: [run('ANEXO N°1 INTERCONSULTA.', true)],
-                    spacing: { after: 80 },
-                  }),
-                  new Paragraph({
-                    children: [run('INTERCONSULTA A UNIDAD DE IMAGENOLOGIA DEL HOSPITAL CLINICO HERMINDA MARTIN', true)],
-                  }),
-                ],
-              }),
-              // Right: AISLAMIENTO / FECHA box
-              new TableCell({
-                width: { size: 30, type: WidthType.PERCENTAGE },
-                borders: noBorders,
-                children: [
-                  new Table({
-                    width: { size: 100, type: WidthType.PERCENTAGE },
-                    borders: allBorders,
-                    rows: [
-                      new TableRow({
-                        children: [
-                          labelCell('AISLAMIENTO', 50),
-                          valueCell(formData.isolation, 50),
-                        ],
-                      }),
-                      new TableRow({
-                        children: [
-                          labelCell('FECHA', 50),
-                          valueCell(dateStr, 50),
-                        ],
-                      }),
-                    ],
-                  }),
-                ],
-              }),
-            ],
-          }),
-        ],
-      });
-
-      // ── Main patient + exam table (4 logical columns: 20 | 45 | 18 | 17) ──
-      // Most rows: col1 label + col2-4 value (span=3)
-      // EDAD row: 4 separate cells
-
-      const mainTable = new Table({
-        width: { size: 100, type: WidthType.PERCENTAGE },
-        borders: allBorders,
-        rows: [
-          // NOMBRE
-          new TableRow({ children: [
-            labelCell('NOMBRE', 20),
-            valueCell(formData.patientName.toUpperCase(), 80, { span: 3 }),
-          ]}),
-          // RUT
-          new TableRow({ children: [
-            labelCell('RUT', 20),
-            valueCell(formData.patientRut, 80, { span: 3 }),
-          ]}),
-          // EDAD | value | FECHA DE NACIMIENTO | value
-          new TableRow({ children: [
-            labelCell('EDAD', 20),
-            valueCell(ageStr, 27),
-            labelCell('FECHA DE\nNACIMIENTO:', 18),
-            valueCell(birthStr, 35),
-          ]}),
-          // PROCEDENCIA
-          new TableRow({ children: [
-            labelCell('PROCEDENCIA', 20),
-            valueCell('HOSPITAL DE BULNES', 80, { span: 3 }),
-          ]}),
-          // HIPOTESIS DIAGNÓSTICA
-          new TableRow({ children: [
-            labelCell('HIPOTESIS\nDIAGNÓSTICA', 20),
-            valueCell(formData.diagnosis, 80, { span: 3 }),
-          ]}),
-          // EXAMEN SOLICITADO: label + exam name in same cell (full width)
-          new TableRow({ children: [
-            new TableCell({
-              columnSpan: 4,
-              margins: cellPad,
-              borders: allBorders,
-              children: [
-                new Paragraph({
-                  children: [
-                    run('EXAMEN SOLICITADO: ', true),
-                    run(formData.requestedExam.toUpperCase()),
-                  ],
-                }),
-              ],
-            }),
-          ]}),
-          // Clinical justification text — tall cell
-          new TableRow({ children: [
-            new TableCell({
-              columnSpan: 4,
-              margins: cellPad,
-              borders: allBorders,
-              children: [
-                ...formData.clinicalText
-                  .split('\n')
-                  .filter(l => l.trim())
-                  .map(l => new Paragraph({ children: [run(l)] })),
-                // Ensure minimum height with blank lines
-                ...emptyLines(Math.max(0, 6 - formData.clinicalText.split('\n').filter(l => l.trim()).length)),
-              ],
-            }),
-          ]}),
-        ],
-      });
-
-      // ── Doctor signature (centered, below table) ──────────────────────────
-      const signatureBlock = [
-        new Paragraph({ text: '', spacing: { before: 400 } }),
-        new Paragraph({
-          alignment: AlignmentType.CENTER,
-          children: [run('NOMBRE MEDICO SOLICITANTE', true)],
-        }),
-        new Paragraph({
-          alignment: AlignmentType.CENTER,
-          children: [run(`DR. ${doctorUC}${formData.doctorRut ? ` RUT ${formData.doctorRut}` : ''}`)],
-        }),
-        new Paragraph({
-          alignment: AlignmentType.CENTER,
-          children: [run('HCSF BULNES')],
-        }),
-      ];
-
-      const doc = new Document({
-        sections: [{
-          properties: {
-            page: { margin: { top: 720, right: 720, bottom: 720, left: 720 } },
-          },
-          children: [
-            headerTable,
-            new Paragraph({ text: '', spacing: { after: 160 } }),
-            mainTable,
-            ...signatureBlock,
-          ],
-        }],
-      });
-
+      if (tipo === 'pdf') {
+        const pdf = buildImageProtocolPdf(formData);
+        pdf.save(`Interconsulta_Imagenologia_${formData.patientRut || 'paciente'}_${format(new Date(), 'yyyy-MM-dd')}.pdf`);
+        return;
+      }
+      const doc = buildImageProtocolDocx(formData);
       const blob = await Packer.toBlob(doc);
       const url  = URL.createObjectURL(blob);
       const a    = document.createElement('a');
@@ -587,10 +385,13 @@ export default function ImageProtocolForm({ onClose, embedded = false }) {
             </p>
           )}
 
-          <div className="flex gap-3 pt-2 border-t">
+          <div className="flex flex-wrap gap-3 pt-2 border-t">
             {!embedded && <Button variant="outline" onClick={onClose} className="flex-1">Cancelar</Button>}
+            <Button type="button" variant="outline" onClick={() => generateDocument('pdf')} disabled={!isFormValid || isGenerating} className="flex-1">
+              <Download className="mr-2 h-4 w-4" />Descargar PDF
+            </Button>
             <Button
-              onClick={generateDocument}
+              onClick={() => generateDocument('docx')}
               disabled={!isFormValid || isGenerating}
               className="flex-1 bg-blue-600 hover:bg-blue-700"
             >
