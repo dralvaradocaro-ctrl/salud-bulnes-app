@@ -37,6 +37,13 @@ export const FORM_GROUPS = [
 // `details` es lo que se despliega al pasar el mouse (qué se puede solicitar).
 export const STATIC_FORMS = [
   {
+    group: 'derivacion', route: 'RechazoInsulina', tone: 'teal', Icon: Syringe,
+    title: 'Rechazo de insulinoterapia',
+    description: 'Constancia médica y flujo de derivación PSCV para usuarios que rechazan insulina.',
+    details: ['Educación Enfermería', 'Derivación a QF', 'Alternativa farmacológica', 'Descarga PDF'],
+    show: c => c.hasPolicinico,
+  },
+  {
     group: 'paciente', route: 'InformeComplementario', tone: 'teal', Icon: FileText,
     title: 'Informe complementario de médico tratante',
     description: 'Informe para COMPIN editable directamente sobre el documento.',

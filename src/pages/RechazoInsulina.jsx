@@ -1,0 +1,86 @@
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { Button } from '@/components/ui/button';
+import { conPuertaAcceso } from '@/components/PuertaAcceso';
+import { leerMedicoDocumento } from '@/lib/medicoDocumento';
+import { hoyChile } from '@/lib/recetaCatalogo';
+import { formatRut } from '@/lib/rut-ges';
+import { INSTITUCIONES } from '@/lib/certificadoPdf';
+import { usePacienteGeneral } from '@/lib/PacienteGeneral';
+import { TITULO_RECHAZO, MOTIVOS_INSULINA, PASOS_RECHAZO, AVISO_RECHAZO, MEMORIA_DAPA, textoConstancia, farmacosRechazo, validarRechazo, buildRechazoInsulinaPdf } from '@/lib/rechazoInsulina';
+import { toast } from 'sonner';
+
+const estilo = 'mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2';
+const panel = 'space-y-4 rounded-2xl border border-slate-200 bg-white p-5';
+function Campo({ label, value, onChange, opciones, multiline, ...props }) {
+  const Tag = opciones ? 'select' : multiline ? 'textarea' : 'input';
+  return <label className="block text-sm font-medium text-slate-700">{label}{opciones ? <select {...props} value={value} onChange={e => onChange(e.target.value)} className={estilo}><option value="">Seleccionar</option>{opciones.map(v => <option key={v}>{v}</option>)}</select> : <Tag {...props} value={value} onChange={e => onChange(e.target.value)} className={estilo} />}</label>;
+}
+function Check({ checked, onChange, children }) {
+  return <label className="flex items-start gap-3 text-sm leading-relaxed"><input type="checkbox" className="mt-1 h-4 w-4 shrink-0 accent-blue-700" checked={checked} onChange={e => onChange(e.target.checked)} /><span>{children}</span></label>;
+}
+function RechazoInsulina() {
+  const general = usePacienteGeneral();
+  const inicial = () => ({
+    paciente: general?.paciente?.nombre || '', rut: general?.paciente?.rut || '', fecha: hoyChile(), fechaHba1c: '', hba1c: '',
+    motivo: '', otroMotivo: '', medico: leerMedicoDocumento(), confirmado: false, pasos: [true, true, true, true], ordenCargada: false,
+    metformina: false, metforminaMg: '850', metforminaPauta: '', vilda: false, vildaPauta: '', dapa: false, dapaTipo: '', dapaPauta: '',
+  });
+  const [d, setD] = useState(inicial);
+  const [generando, setGenerando] = useState(false);
+  const cambiar = key => value => setD(prev => ({ ...prev, [key]: value }));
+  const errores = validarRechazo(d);
+  const descargar = async () => {
+    setGenerando(true);
+    try { (await buildRechazoInsulinaPdf(d)).save(`Rechazo_insulinoterapia_${d.rut}_${d.fecha}.pdf`); }
+    catch (e) { toast.error(e.message); }
+    finally { setGenerando(false); }
+  };
+  return <div className="min-h-screen bg-slate-50 pb-12 text-slate-900">
+    <header className="border-b bg-white"><div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 p-4">
+      <div><Link className="text-sm text-blue-700 hover:underline" to="/Templates">Documentos clínicos</Link><h1 className="text-xl font-bold">Rechazo de insulinoterapia</h1><p className="text-sm text-slate-500">Policlínico · PSCV Bulnes</p></div>
+      <Button variant="outline" onClick={() => { if (window.confirm('¿Borrar los datos de este documento?')) setD({ ...inicial(), paciente: '', rut: '' }); }}>Nuevo documento</Button>
+    </div></header>
+    <main className="mx-auto grid max-w-7xl gap-6 p-4 py-6 lg:grid-cols-2">
+      <div className="space-y-5">
+        <section className={panel}><h2 className="font-semibold">Usuario y evaluación médica</h2><div className="grid gap-3 sm:grid-cols-2">
+          <Campo label="Nombre del usuario *" value={d.paciente} onChange={cambiar('paciente')} />
+          <Campo label="RUT *" value={d.rut} onChange={v => cambiar('rut')(formatRut(v))} />
+          <Campo label="Fecha de atención *" type="date" value={d.fecha} onChange={cambiar('fecha')} />
+          <Campo label="Fecha de HbA1c *" type="date" max={d.fecha} value={d.fechaHba1c} onChange={cambiar('fechaHba1c')} />
+          <Campo label="HbA1c (%) *" type="number" step="0.1" min="0.1" max="30" value={d.hba1c} onChange={cambiar('hba1c')} />
+        </div><Campo label="Motivo de indicación de insulina *" opciones={MOTIVOS_INSULINA} value={d.motivo} onChange={cambiar('motivo')} />
+        <Campo label="Antecedentes adicionales (opcional)" multiline rows={2} value={d.otroMotivo} onChange={cambiar('otroMotivo')} />
+        <Check checked={d.confirmado} onChange={cambiar('confirmado')}>Confirmo que se realizó la educación descrita, se explicaron beneficios, riesgos y alternativas, y el usuario manifestó rechazo actual a la insulina.</Check></section>
+        <section className={panel}><h2 className="font-semibold">Derivación y seguimiento</h2>
+          {PASOS_RECHAZO.map((p, i) => <Check key={p} checked={d.pasos[i]} onChange={v => cambiar('pasos')(d.pasos.map((actual, j) => j === i ? v : actual))}>{i + 1}. {p}</Check>)}
+          <Check checked={d.ordenCargada} onChange={cambiar('ordenCargada')}>Confirmo que la orden de laboratorio está cargada en sistema.</Check>
+        </section>
+        <section className={panel}><h2 className="font-semibold">Alternativa indicada por el médico</h2>
+          <p className="text-sm text-slate-600">Selecciona los fármacos y escribe la pauta prescrita. Verifica función renal, contraindicaciones y ajustes individuales.</p>
+          <Check checked={d.metformina} onChange={cambiar('metformina')}>Metformina</Check>
+          {d.metformina && <div className="grid gap-3 sm:grid-cols-2"><Campo label="Concentración (mg)" opciones={['850', '1000']} value={d.metforminaMg} onChange={cambiar('metforminaMg')} /><Campo label="Dosis y frecuencia *" placeholder="Escribir pauta prescrita" value={d.metforminaPauta} onChange={cambiar('metforminaPauta')} /></div>}
+          <Check checked={d.vilda} onChange={cambiar('vilda')}>Vildagliptina 50 mg</Check>
+          {d.vilda && <Campo label="Dosis y frecuencia *" opciones={['50 mg cada 24 horas', '50 mg cada 12 horas']} value={d.vildaPauta} onChange={cambiar('vildaPauta')} />}
+          <Check checked={d.dapa} onChange={cambiar('dapa')}>Dapagliflozina 10 mg</Check>
+          {d.dapa && <div className="grid gap-3 sm:grid-cols-2"><Campo label="Tipo de indicación *" opciones={['inicio', 'continuidad']} value={d.dapaTipo} onChange={cambiar('dapaTipo')} /><Campo label="Dosis y frecuencia *" value={d.dapaPauta} onChange={cambiar('dapaPauta')} placeholder="Escribir pauta prescrita" /></div>}
+          <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-950"><strong>Ayuda memoria</strong><p className="mt-1">{MEMORIA_DAPA}</p><p className="mt-2">Vildagliptina: según el flujo, con VFGe &lt;50 mL/min corresponde 50 mg/día. Metformina: ajustar con VFGe 30–44; el flujo no la incluye con VFGe &lt;30.</p></div>
+        </section>
+        <section className={panel}><h2 className="font-semibold">Médico que suscribe</h2>{[['nombre', 'Nombre'], ['rut', 'RUT'], ['titulo', 'Título']].map(([key, label]) => <Campo key={key} label={label + ' *'} value={d.medico[key]} onChange={v => cambiar('medico')({ ...d.medico, [key]: key === 'rut' ? formatRut(v) : v })} />)}<p className="text-sm text-slate-500">El PDF incluye espacio para firma y timbre manuales.</p></section>
+      </div>
+      <aside className="min-w-0 space-y-4">
+        <section aria-label="Vista previa del documento" className="space-y-5 break-words rounded-lg border bg-white p-6 shadow-sm">
+          <div className="flex items-center gap-3 border-b-2 border-teal-800 pb-4"><img alt="Logo Hospital de Bulnes" src={INSTITUCIONES.bulnes.logo} className="h-16 w-16 object-contain" /><div className="text-sm font-semibold">{INSTITUCIONES.bulnes.nombre}<p className="mt-1 text-xs text-slate-500">POLICLÍNICO · PSCV</p></div></div>
+          <h2 className="text-center text-lg font-bold">{TITULO_RECHAZO}</h2><p className="text-sm leading-relaxed">{textoConstancia(d)}</p>
+          <h3 className="font-semibold">Plan de derivación y seguimiento</h3>
+          {PASOS_RECHAZO.map((p, i) => <div key={p} className="text-sm leading-relaxed"><p>{d.pasos[i] ? '☑' : '☐'} {i + 1}. {p}</p>{i === 2 && d.pasos[2] && <ul className="ml-6 mt-2 space-y-1">{farmacosRechazo(d).map(f => <li key={f}>☑ {f}</li>)}</ul>}{i === 3 && d.pasos[3] && <p className="mt-2 font-medium">{d.ordenCargada ? 'Orden de laboratorio cargada en sistema.' : 'Coordinar con el equipo la orden de laboratorio antes de acudir.'}</p>}</div>)}
+          <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm"><strong>Importante</strong><p className="mt-1">{AVISO_RECHAZO}</p></div>
+          <p className="text-sm">El control dentro de 3 meses no reemplaza una evaluación anticipada si hay deterioro clínico. Ante vómitos persistentes, dificultad respiratoria o alteración de conciencia, acudir a Urgencia.</p>
+          <div className="pt-6 text-center text-sm"><p className="font-semibold">{d.medico.nombre}</p><p>{d.medico.titulo} · RUT {d.medico.rut}</p><p className="mt-5 border-t pt-2">Firma y timbre del médico</p></div>
+        </section>
+        <div className={panel}><Button disabled={!!errores.length || generando} onClick={descargar}>{generando ? 'Generando…' : 'Descargar PDF'}</Button>{errores.length > 0 && <ul className="list-disc space-y-1 pl-4 text-sm text-slate-600">{errores.map(e => <li key={e}>{e}</li>)}</ul>}</div>
+      </aside>
+    </main>
+  </div>;
+}
+export default conPuertaAcceso(RechazoInsulina, { storageKey: 'acceso_medico', descripcion: 'Ingresa el código de acceso para generar el documento clínico.' });

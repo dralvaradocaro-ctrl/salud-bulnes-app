@@ -98,6 +98,7 @@ const OrdenExamenes = lazy(() => import('./pages/OrdenExamenes'));
 const RecetaMedica = lazy(() => import('./pages/RecetaMedica'));
 const DerivacionProfesionales = lazy(() => import('./pages/DerivacionProfesionales'));
 const InformeComplementario = lazy(() => import('./pages/InformeComplementario'));
+const RechazoInsulina = lazy(() => import('./pages/RechazoInsulina'));
 const CertificadoMedico = lazy(() => import('./pages/CertificadoMedico'));
 const VerificarCertificado = lazy(() => import('./pages/VerificarCertificado'));
 import __Layout from './Layout.jsx';
@@ -141,6 +142,7 @@ export const PAGES = {
     "VariosDocumentos": VariosDocumentos,
     "VistaHospitalizados": VistaHospitalizados,
     // Documentos clínicos protegidos y verificación de certificados
+    "RechazoInsulina": RechazoInsulina,
     "CertificadoMedico": CertificadoMedico,
     "InformeComplementario": InformeComplementario,
     "RecetaMedica": RecetaMedica,
