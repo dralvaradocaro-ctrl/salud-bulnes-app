@@ -73,7 +73,7 @@ function RechazoInsulina() {
         <section aria-label="Vista previa del documento" className="space-y-5 break-words rounded-lg border bg-white p-6 shadow-sm">
           <div className="flex items-center gap-3 border-b-2 border-teal-800 pb-4"><img alt="Logo Hospital de Bulnes" src={INSTITUCIONES.bulnes.logo} className="h-16 w-16 object-contain" /><div className="text-sm font-semibold">{INSTITUCIONES.bulnes.nombre}<p className="mt-1 text-xs text-slate-500">POLICLÍNICO · PSCV</p></div></div>
           <h2 className="text-center text-lg font-bold">{TITULO_RECHAZO}</h2><p className="text-sm leading-relaxed">{textoConstancia(d)}</p>
-          <h3 className="font-semibold">Plan de derivación y seguimiento</h3><p className="text-xs text-slate-500">Las casillas se completan a mano al realizar cada paso.</p>
+          <h3 className="font-semibold">Plan de derivación y seguimiento</h3>
           {PASOS_RECHAZO.map((p, i) => <div key={p} className="text-sm leading-relaxed"><p className="font-bold">☐ {i + 1}. {ACCIONES_RECHAZO[i]}</p><p className="ml-5">{p}</p>{i === 2 && <ul className="ml-6 mt-2 space-y-1">{farmacosRechazo(d).map(f => <li key={f} className="font-bold">☐ {f}</li>)}</ul>}{i === 3 && d.ordenCargada && <p className="mt-2 font-medium">Orden de laboratorio cargada en sistema.</p>}</div>)}
           <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm"><strong>Importante</strong><p className="mt-1">{AVISO_RECHAZO}</p></div>
           <p className="text-sm">{ALERTA_RECHAZO}</p>

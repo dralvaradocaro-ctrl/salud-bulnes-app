@@ -72,7 +72,6 @@ export async function buildRechazoInsulinaPdf(d) {
   escribir(TITULO_RECHAZO, true, 12);
   escribir(textoConstancia(d));
   escribir('PLAN DE DERIVACIÓN Y SEGUIMIENTO', true);
-  escribir('Las casillas se completan a mano al realizar cada paso.', false, 9);
   PASOS_RECHAZO.forEach((paso, i) => {
     escribir(`[   ] ${i + 1}. ${ACCIONES_RECHAZO[i]}`, true);
     escribir(paso, false, 10, 6);

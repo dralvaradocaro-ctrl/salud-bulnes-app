@@ -25,7 +25,7 @@ try {
   assert.ok(pdf.output().includes('850 mg cada 12 horas'));
   assert.ok(!pdf.output().includes('[X]'));
   assert.equal((pdf.output().match(/\[   \]/g) || []).length, 6);
-  assert.ok(pdf.output().includes('se completan a mano'));
+  assert.ok(!pdf.output().includes('se completan a mano'));
   assert.ok(pdf.output().includes('Firma del usuario:'));
   assert.ok(pdf.output().includes('Orden de laboratorio cargada'));
   const sinOrden = await buildRechazoInsulinaPdf({ ...d, ordenCargada: false });
