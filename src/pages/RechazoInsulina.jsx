@@ -1,4 +1,6 @@
-import { useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
+import { ChevronDown } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { conPuertaAcceso } from '@/components/PuertaAcceso';
@@ -23,19 +25,34 @@ function Bloque({ titulo, resumen, completo, children }) {
   const [editar, setEditar] = useState(false);
   const [finalizado, setFinalizado] = useState(false);
   const id = useId();
+  const cabecera = useRef(null);
+  const reducirMovimiento = useReducedMotion();
+  const transicion = { duration: reducirMovimiento ? 0 : 0.28, ease: [0.25, 0.1, 0.25, 1] };
   const abierto = editar || !completo || !finalizado;
   const cerrar = () => { setEditar(false); setFinalizado(true); };
-  return <section className={panel} onBlur={e => {
+  useEffect(() => {
+    if (completo) {
+      setEditar(false);
+      setFinalizado(true);
+      const seccion = cabecera.current?.closest('section');
+      if (seccion?.contains(document.activeElement)) cabecera.current?.focus();
+    }
+  }, [completo]);
+  return <section className="rounded-2xl border border-slate-200 bg-white p-5" onBlur={e => {
     if (completo && !e.currentTarget.contains(e.relatedTarget)) cerrar();
   }}>
-    <h2><button type="button" aria-expanded={abierto} aria-controls={id} className="flex w-full items-center justify-between gap-3 text-left" onClick={() => abierto ? cerrar() : setEditar(true)}>
-      <span className="font-semibold">{titulo}</span><span className="text-sm font-medium text-blue-700">{abierto ? 'Colapsar' : 'Editar'}</span>
+    <h2><button ref={cabecera} type="button" aria-expanded={abierto} aria-controls={id} aria-label={`${abierto ? "Colapsar" : "Editar"} ${titulo}`} className="flex w-full items-center justify-between gap-3 text-left" onClick={() => abierto ? cerrar() : setEditar(true)}>
+      <span className="font-semibold">{titulo}</span><ChevronDown aria-hidden="true" className={`h-5 w-5 shrink-0 text-slate-500 transition-transform duration-300 motion-reduce:transition-none ${abierto ? "rotate-180" : ""}`} />
     </button></h2>
-    {!abierto && <p className="text-sm text-slate-600">{resumen}</p>}
-    <div id={id} hidden={!abierto} className="space-y-4">
-      {children}
-      <div className="flex justify-end"><Button type="button" variant="outline" size="sm" disabled={!completo} onClick={cerrar}>Listo</Button></div>
-    </div>
+    <motion.div initial={false} animate={{ height: abierto ? 0 : 'auto', opacity: abierto ? 0 : 1 }} transition={transicion} className="overflow-hidden" aria-hidden={abierto}>
+      <p className="pt-4 text-sm text-slate-600">{resumen}</p>
+    </motion.div>
+    <motion.div id={id} initial={false} animate={{ height: abierto ? 'auto' : 0, opacity: abierto ? 1 : 0 }} transition={transicion} className="overflow-hidden" aria-hidden={!abierto} {...(!abierto ? { inert: '' } : {})}>
+      <div className="space-y-4 pt-4">
+        {children}
+        <div className="flex justify-end"><Button type="button" variant="outline" size="sm" disabled={!completo} onClick={cerrar}>Listo</Button></div>
+      </div>
+    </motion.div>
   </section>;
 }
 function RechazoInsulina() {
@@ -77,7 +94,7 @@ function RechazoInsulina() {
         </div><Campo label="Motivo de indicación de insulina *" opciones={MOTIVOS_INSULINA} value={d.motivo} onChange={cambiar('motivo')} />
         <Campo label="Antecedentes adicionales (opcional)" multiline rows={2} value={d.otroMotivo} onChange={cambiar('otroMotivo')} />
         <Check checked={d.confirmado} onChange={cambiar('confirmado')}>Confirmo que se realizó la educación descrita, se explicaron beneficios, riesgos y alternativas, y el usuario manifestó rechazo actual a la insulina.</Check></Bloque>
-        <Bloque titulo="Derivación y seguimiento" completo={true} resumen={`Enfermería · QF · Farmacia · Control en 3 meses${d.ordenCargada ? " · Orden cargada" : ""}`}>
+        <Bloque titulo="Derivación y seguimiento" completo={d.ordenCargada} resumen={`Enfermería · QF · Farmacia · Control en 3 meses${d.ordenCargada ? " · Orden cargada" : ""}`}>
           <p className="text-sm text-slate-600">Los cuatro pasos y las casillas de los fármacos indicados se imprimen vacíos para completarlos a mano. Aquí solo se prepara la indicación médica.</p>
           <ol className="space-y-3 text-sm">{PASOS_RECHAZO.map((p, i) => <li key={p}><span aria-hidden="true">☐ </span><strong>{i + 1}. {ACCIONES_RECHAZO[i]}</strong><p className="ml-5">{p}</p></li>)}</ol>
           <Check checked={d.ordenCargada} onChange={cambiar('ordenCargada')}>Confirmo que la orden de laboratorio está cargada en sistema.</Check>
