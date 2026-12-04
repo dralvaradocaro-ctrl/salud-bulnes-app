@@ -7,7 +7,7 @@ try {
   const { validarRechazo, buildRechazoInsulinaPdf, textoConstancia, farmacosRechazo } = await server.ssrLoadModule('/src/lib/rechazoInsulina.js');
   const d = {
     paciente: 'Usuario de prueba', rut: '12.345.678-5', fecha: '2026-12-04', fechaHba1c: '2026-11-15', hba1c: '10',
-    motivo: 'control metabólico insuficiente', otroMotivo: '', confirmado: true, pasos: [true, true, true, true], ordenCargada: true,
+    motivo: 'control metabólico insuficiente', otroMotivo: '', confirmado: true, ordenCargada: true,
     medico: { nombre: 'Médico de prueba', rut: '12.345.678-5', titulo: 'Médico Cirujano' },
     metformina: true, metforminaMg: '850', metforminaPauta: '850 mg cada 12 horas',
     vilda: true, vildaPauta: '50 mg cada 24 horas', dapa: false, dapaPauta: '10 mg cada 24 horas', dapaTipo: 'inicio',
@@ -23,6 +23,9 @@ try {
   globalThis.fetch = async path => new Response(await readFile(new URL('../public' + path, import.meta.url)));
   const pdf = await buildRechazoInsulinaPdf(d);
   assert.ok(pdf.output().includes('850 mg cada 12 horas'));
+  assert.ok(!pdf.output().includes('[X]'));
+  assert.equal((pdf.output().match(/\[   \]/g) || []).length, 6);
+  assert.ok(textoConstancia(d).includes('se completan a mano'));
   assert.ok(pdf.output().includes('Orden de laboratorio cargada'));
   const sinOrden = await buildRechazoInsulinaPdf({ ...d, ordenCargada: false });
   assert.ok(!sinOrden.output().includes('Orden de laboratorio cargada'));

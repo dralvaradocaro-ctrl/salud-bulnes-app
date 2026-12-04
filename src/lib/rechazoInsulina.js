@@ -20,7 +20,7 @@ export const AVISO_RECHAZO = 'La alternativa farmacológica NO reemplaza la indi
 export const MEMORIA_DAPA = 'Flujo PSCV aprobado: no iniciar dapagliflozina con HbA1c ≥ 10 %. Si ya la utiliza, una HbA1c ≥ 10 % no determina por sí sola el cierre de receta; el médico debe reevaluar el tratamiento.';
 const fecha = value => value ? fechaLarga(value) : '________';
 export function textoConstancia(d) {
-  return `El médico que suscribe certifica que se explicó y educó al usuario ${d.paciente || '________'}, RUT ${d.rut || '________'}, el día ${fecha(d.fecha)}, respecto de su indicación médica de insulinoterapia por ${d.motivo || '________'}${d.otroMotivo ? '. Antecedentes adicionales: ' + d.otroMotivo : ''}. Se explicaron los beneficios esperados, los riesgos de no iniciar insulina y las limitaciones de las alternativas farmacológicas. El usuario manifiesta su rechazo actual a iniciar insulinoterapia. Cuenta con examen de hemoglobina glicosilada del ${fecha(d.fechaHba1c)}, con resultado de ${d.hba1c || '____'} %. Por lo anterior, en base al flujo vigente, se indican las acciones marcadas a continuación.`;
+  return `El médico que suscribe certifica que se explicó y educó al usuario ${d.paciente || '________'}, RUT ${d.rut || '________'}, el día ${fecha(d.fecha)}, respecto de su indicación médica de insulinoterapia por ${d.motivo || '________'}${d.otroMotivo ? '. Antecedentes adicionales: ' + d.otroMotivo : ''}. Se explicaron los beneficios esperados, los riesgos de no iniciar insulina y las limitaciones de las alternativas farmacológicas. El usuario manifiesta su rechazo actual a iniciar insulinoterapia. Cuenta con examen de hemoglobina glicosilada del ${fecha(d.fechaHba1c)}, con resultado de ${d.hba1c || '____'} %. Por lo anterior, en base al flujo vigente, se indican las siguientes acciones. Las casillas se completan a mano en el documento impreso a medida que se realizan.`;
 }
 export function farmacosRechazo(d) {
   return [
@@ -36,10 +36,9 @@ export function validarRechazo(d) {
   if (!d.fecha || !d.fechaHba1c || d.fechaHba1c > d.fecha) errores.push('Revisa las fechas de atención y HbA1c.');
   if (!(Number(d.hba1c) > 0 && Number(d.hba1c) <= 30)) errores.push('Ingresa una HbA1c válida en %.');
   if (!d.motivo || !d.confirmado) errores.push('Confirma la educación realizada y el rechazo manifestado.');
-  if (d.pasos[2] && !farmacosRechazo(d).length) errores.push('Selecciona la alternativa farmacológica indicada.');
+  if (!farmacosRechazo(d).length) errores.push('Selecciona la alternativa farmacológica indicada.');
   if ((d.metformina && !d.metforminaPauta.trim()) || (d.vilda && !d.vildaPauta.trim()) || (d.dapa && (!d.dapaPauta.trim() || !d.dapaTipo))) errores.push('Completa la pauta de cada fármaco seleccionado.');
   if (d.dapa && d.dapaTipo === 'inicio' && Number(d.hba1c) >= 10) errores.push('El flujo PSCV no autoriza iniciar dapagliflozina con HbA1c ≥ 10 %.');
-  if (!d.pasos.some(Boolean)) errores.push('Selecciona al menos una acción del flujo.');
   return errores;
 }
 export async function buildRechazoInsulinaPdf(d) {
@@ -66,9 +65,9 @@ export async function buildRechazoInsulinaPdf(d) {
   escribir(textoConstancia(d));
   escribir('PLAN DE DERIVACIÓN Y SEGUIMIENTO', true);
   PASOS_RECHAZO.forEach((paso, i) => {
-    escribir(`[${d.pasos[i] ? 'X' : ' '}] ${i + 1}. ${paso}`);
-    if (i === 2 && d.pasos[2]) farmacosRechazo(d).forEach(f => escribir('[X] ' + f, false, 10, 6));
-    if (i === 3 && d.pasos[3]) escribir(d.ordenCargada ? 'Orden de laboratorio cargada en sistema.' : 'Coordinar con el equipo la orden de laboratorio antes de acudir.', false, 10, 6);
+    escribir(`[   ] ${i + 1}. ${paso}`);
+    if (i === 2) farmacosRechazo(d).forEach(f => escribir('[   ] ' + f, false, 10, 6));
+    if (i === 3) escribir(d.ordenCargada ? 'Orden de laboratorio cargada en sistema.' : 'Coordinar con el equipo la orden de laboratorio antes de acudir.', false, 10, 6);
   });
   escribir('IMPORTANTE', true); escribir(AVISO_RECHAZO, false, 9);
   escribir('El control dentro de 3 meses no reemplaza una evaluación anticipada si hay deterioro clínico. Ante vómitos persistentes, dificultad respiratoria o alteración de conciencia, acudir a Urgencia.', false, 9);
