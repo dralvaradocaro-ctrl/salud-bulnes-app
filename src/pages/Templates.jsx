@@ -8,7 +8,7 @@ import { createPageUrl } from '@/utils';
 import { motion } from 'framer-motion';
 import GlobalSearch from '@/components/search/GlobalSearch';
 import RequestForm from '@/components/templates/RequestForm';
-import { ChevronLeft, ClipboardList, Files, Lock } from 'lucide-react';
+import { ChevronLeft, ClipboardList, Lock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { DOCUMENT_FORMS, FORM_GROUPS, FORM_TONES, TEMPLATE_TYPE_META } from '@/lib/workspaceCatalog';
 
@@ -36,8 +36,6 @@ function buildDocumentItems(rawTemplates) {
 export default function Templates() {
   const urlParams = new URLSearchParams(window.location.search);
   const selectedTemplateId = urlParams.get('id');
-  // Enlaces antiguos a ?multi=1 van a la nueva vista.
-  if (urlParams.get('multi') === '1') window.location.replace(createPageUrl('VariosDocumentos'));
   const requestedGroup = urlParams.get('group');
   const openImageOnLoad = urlParams.get('image') === '1';
 
@@ -99,12 +97,6 @@ export default function Templates() {
       </div>
 
       <div className="max-w-5xl mx-auto px-4 py-8">
-        <div className="mb-4 flex justify-end">
-          <Link to={createPageUrl('VariosDocumentos')} className="inline-flex items-center gap-1.5 rounded-full border border-violet-200 bg-white px-3 py-1.5 text-sm font-medium text-violet-700 hover:bg-violet-50">
-            <Files className="h-4 w-4" /> Varios documentos para un paciente
-          </Link>
-        </div>
-
         {/* Filtro por área */}
         <div className="mb-8 overflow-x-auto pb-2">
           <div className="flex gap-2 min-w-max">

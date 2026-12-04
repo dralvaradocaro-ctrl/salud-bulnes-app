@@ -26,7 +26,6 @@ import {
   Search,
   ArrowRight,
   Database,
-  CheckSquare,
   Calculator,
   Heart,
   Brain,
@@ -41,7 +40,6 @@ import {
 } from 'lucide-react';
 import { allCalculators, clinicalToolCalculatorId } from '@/components/calculators/catalog';
 import { FORM_TONES, FORM_GROUPS, STATIC_FORMS, TEMPLATE_TYPE_META } from '@/lib/workspaceCatalog';
-import { EXTERNAL_FORMS, isMultiEligibleTemplate } from '@/components/templates/MultiTemplateGenerator';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
@@ -1073,7 +1071,7 @@ export default function Category() {
           const ctx = { hasHospitalizados, hasPolicinico, hasUrgencias, hasGesConstancia };
           const staticForms = STATIC_FORMS
             .filter(f => f.show(ctx))
-            .map(f => ({ ...f, key: f.route, href: createPageUrl(f.route), multi: EXTERNAL_FORMS.some(e => e.route === f.route) }));
+            .map(f => ({ ...f, key: f.route, href: createPageUrl(f.route) }));
           const dbForms = visibleTemplates.map(t => {
             const meta = TEMPLATE_TYPE_META[t.type] || TEMPLATE_TYPE_META.default;
             return {
@@ -1082,7 +1080,6 @@ export default function Category() {
               description: t.instructions || t.type,
               details: t.instructions ? [t.type] : [],
               href: createPageUrl(`Templates?id=${t.id}`),
-              multi: isMultiEligibleTemplate(t),
             };
           });
           const all = [...staticForms, ...dbForms];
@@ -1090,17 +1087,8 @@ export default function Category() {
             .map(g => ({ ...g, forms: all.filter(f => f.group === g.id) }))
             .filter(g => g.forms.length > 0);
           let counter = 0;
-          const selectableCount = all.filter(f => f.multi).length;
-          const multiHref = createPageUrl(`VariosDocumentos?category=${encodeURIComponent(categoryId)}&forms=${staticForms.map(f => f.route).join(',')}`);
           return (
             <div className="space-y-8">
-              {selectableCount > 1 && (
-                <div className="flex justify-end">
-                  <Link to={multiHref} className="inline-flex items-center gap-1.5 rounded-full border border-violet-200 bg-white px-3 py-1.5 text-sm font-medium text-violet-700 hover:bg-violet-50">
-                    <CheckSquare className="h-4 w-4" /> Varios documentos para un paciente
-                  </Link>
-                </div>
-              )}
               {sections.map(section => {
                 const GroupIcon = section.Icon;
                 return (
