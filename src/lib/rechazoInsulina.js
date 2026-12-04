@@ -67,7 +67,7 @@ export async function buildRechazoInsulinaPdf(d) {
   PASOS_RECHAZO.forEach((paso, i) => {
     escribir(`[   ] ${i + 1}. ${paso}`);
     if (i === 2) farmacosRechazo(d).forEach(f => escribir('[   ] ' + f, false, 10, 6));
-    if (i === 3) escribir(d.ordenCargada ? 'Orden de laboratorio cargada en sistema.' : 'Coordinar con el equipo la orden de laboratorio antes de acudir.', false, 10, 6);
+    if (i === 3 && d.ordenCargada) escribir('Orden de laboratorio cargada en sistema.', false, 10, 6);
   });
   escribir('IMPORTANTE', true); escribir(AVISO_RECHAZO, false, 9);
   escribir('El control dentro de 3 meses no reemplaza una evaluación anticipada si hay deterioro clínico. Ante vómitos persistentes, dificultad respiratoria o alteración de conciencia, acudir a Urgencia.', false, 9);
