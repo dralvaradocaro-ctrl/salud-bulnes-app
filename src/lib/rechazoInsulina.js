@@ -19,7 +19,7 @@ export const ACCIONES_RECHAZO = [
 export const PASOS_RECHAZO = [
   'Acudir directamente a box 6 y/o SOME.',
   'Acudir a SOME y conservar el comprobante de la hora.',
-  'Según indicación médica. Para vildagliptina: educación con Enfermería registrada y derivación a QF.',
+  'Farmacia verificará los pasos previos: educación con Enfermería registrada, derivación a QF y comprobante de hora solicitada. Sin cumplirlos, no se despachará vildagliptina. Se exceptúa el comprobante cuando no hay agenda disponible.',
   'En Policlínico de Descompensados. Realizar exámenes en Laboratorio a principios del mes del control.',
 ];
 export const AVISO_RECHAZO = 'Estos medicamentos NO reemplazan la insulina. Su continuidad requiere controles, educación y reevaluación médica; el incumplimiento puede condicionar futuros retiros tras evaluación del equipo. La falta de agenda no constituye inasistencia ni impide por sí sola la entrega. No modifique el tratamiento por cuenta propia.';
