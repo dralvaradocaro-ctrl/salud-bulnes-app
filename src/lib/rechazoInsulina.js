@@ -20,7 +20,7 @@ export const PASOS_RECHAZO = [
   'Acudir directamente a box 6 y/o SOME.',
   'Acudir a SOME y conservar el comprobante de la hora.',
   'Farmacia verificará los pasos previos: educación con Enfermería registrada, derivación a QF y comprobante de hora solicitada. Sin cumplirlos, no se despachará vildagliptina. Se exceptúa el comprobante cuando no hay agenda disponible.',
-  'En Policlínico de Descompensados. Realizar exámenes en Laboratorio a principios del mes del control.',
+  'Solicitar hora en SOME para Policlínico de Descompensados. Exámenes en Laboratorio a principios del mes del control.',
 ];
 export const AVISO_RECHAZO = 'Estos medicamentos NO reemplazan la insulina. Su continuidad requiere controles, educación y reevaluación médica; el incumplimiento puede condicionar futuros retiros tras evaluación del equipo. La falta de agenda no constituye inasistencia ni impide por sí sola la entrega. No modifique el tratamiento por cuenta propia.';
 export const CONOCIMIENTO_RECHAZO = 'Tomé conocimiento de la indicación de insulina, los riesgos de rechazarla y el plan de seguimiento explicado.';
@@ -67,7 +67,7 @@ export async function buildRechazoInsulinaPdf(d) {
       if (y > 271) { pdf.addPage(); y = 20; }
       pdf.text(line, 16 + indent, y); y += size * 0.43;
     }
-    y += 3;
+    y += 2.5;
   }
   escribir(TITULO_RECHAZO, true, 12);
   escribir(textoConstancia(d));
