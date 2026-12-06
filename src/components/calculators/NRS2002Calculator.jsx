@@ -76,7 +76,7 @@ export default function NRS2002Calculator({ onApplyResult }) {
     return 1;                                   // >5% y ≤15% en 3 meses: leve
   })();
   const STATUS_LABEL = ['Normal (0 pts)', 'Desnutrición leve (1 pt)', 'Desnutrición moderada (2 pts)', 'Desnutrición grave (3 pts)'];
-  const { imc: imcValue, limite: pesoLimite, bajoLimite } = ayudaImc(imcWeight, imcHeight);
+  const { imc: imcValue, bajoLimite } = ayudaImc(imcWeight, imcHeight);
   // Sugerencia de categoría de Estado Nutricional según IMC (cuando se calcula
   // desde la evaluación formal). El usuario igual puede confirmar/cambiar.
   const suggestedNutritionalCategory = (() => {
@@ -107,14 +107,25 @@ export default function NRS2002Calculator({ onApplyResult }) {
       <div className="mt-3 space-y-3 rounded-lg border border-blue-200 bg-white p-3">
         {target === 'q1' && <>
           <div className="flex flex-wrap gap-2" aria-label="Tipo de ayuda para IMC">
-            {[['calculo', 'Tengo peso y talla'], ['tabla', 'Consultar por talla']].map(([modo, texto]) => <Button key={modo} type="button" size="sm" variant={imcMode === modo ? 'default' : 'outline'} aria-pressed={imcMode === modo} onClick={() => setImcMode(modo)}>{texto}</Button>)}
+            {[['calculo', 'Tengo peso y talla'], ['tabla', 'No tengo los datos']].map(([modo, texto]) => <Button key={modo} type="button" size="sm" variant={imcMode === modo ? 'default' : 'outline'} aria-pressed={imcMode === modo} onClick={() => setImcMode(modo)}>{texto}</Button>)}
           </div>
-          {imcMode === 'tabla' && <div className="rounded-lg bg-blue-50 p-3 text-sm text-blue-950">
-            <p className="font-semibold">{pesoLimite === null ? 'Ingresa la talla para consultar el peso límite.' : `Peso límite para IMC 20,5: aproximadamente ${pesoLimite.toFixed(1).replace('.', ',')} kg.`}</p>
-            <p className="mt-1">La tabla muestra un peso límite según la talla; no estima el peso real del paciente. Ingresa su peso para confirmar la respuesta.</p>
-            <p className="mt-1 text-xs">Por debajo del límite corresponde «Sí». En el límite o por encima corresponde «No». La comparación usa valores sin redondear.</p>
+          {imcMode === 'tabla' && <div className="space-y-3 rounded-lg bg-blue-50 p-3 text-sm text-blue-950">
+            <p className="font-semibold">¿A quién orienta esta ayuda?</p>
+            <p>Al paciente sin peso y talla medidos disponibles, pero con antecedentes o estimaciones de ambos que permitan orientar esta pregunta. Si no conoces ninguno, la tabla no permite determinar su IMC.</p>
+            <p><strong>Cómo usarla:</strong> busca la talla aproximada y compara el peso conocido o estimado con el peso límite. Si está por debajo, orienta a IMC menor de 20,5. No uses el peso de la tabla como si fuera el peso del paciente.</p>
+            <div className="overflow-x-auto rounded-lg border border-blue-200 bg-white">
+              <table className="w-full text-left"><caption className="px-3 py-2 text-left font-semibold">Referencia rápida · peso equivalente a IMC 20,5</caption>
+                <thead><tr className="border-t border-blue-100"><th className="px-3 py-2" scope="col">Talla</th><th className="px-3 py-2" scope="col">Peso límite aproximado</th></tr></thead>
+                <tbody>{[150, 160, 170, 180, 190].map(cm => <tr key={cm} className="border-t border-blue-100"><td className="px-3 py-1.5">{cm} cm</td><td className="px-3 py-1.5">{ayudaImc('', cm).limite.toFixed(1).replace('.', ',')} kg</td></tr>)}</tbody>
+              </table>
+            </div>
+            <p><strong>Ejemplo:</strong> talla aproximada de 170 cm y peso estimado de 55 kg: está por debajo de 59,2 kg, lo que orienta a responder «Sí».</p>
+            <p className="text-xs">Es una orientación, no una medición. Si estás cerca del límite o los datos son inciertos, consigue medidas fiables antes de decidir. Sin información suficiente, deja la pregunta pendiente; no equivale a «No».</p>
+            <a href="https://www.espen.org/documents/Screening.pdf" target="_blank" rel="noreferrer" className="block text-xs underline">Referencia del corte de IMC: NRS-2002 · ESPEN</a>
+            <Button type="button" variant="outline" size="sm" onClick={() => setImcCalcTarget(null)}>Entendido, cerrar ayuda</Button>
           </div>}
         </>}
+        {(target !== 'q1' || imcMode === 'calculo') && <>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div>
           <Label className="text-[11px] text-slate-600">Peso (kg)</Label>
@@ -167,6 +178,7 @@ export default function NRS2002Calculator({ onApplyResult }) {
             }
           </p>
         )}
+        </>}
       </div>
     );
   };
