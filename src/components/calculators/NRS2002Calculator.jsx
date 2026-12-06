@@ -1,8 +1,10 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
-import { Calculator, AlertCircle, CheckCircle2, Info } from 'lucide-react';
+import { Calculator, AlertCircle, CheckCircle2, Info, CircleHelp, ChevronLeft } from 'lucide-react';
 import CalculatorWrapper from '../calculator/CalculatorWrapper';
 import HospitalLocationIndexDialog from '@/components/hospitalizados/HospitalLocationIndexDialog';
 import { nrsEvaluation, savePendingClinicalResult } from '@/lib/hospitalNrsRegistry';
@@ -25,6 +27,14 @@ const MEDICAL_HIGH_RISK_REASONS = [
 ];
 
 export default function NRS2002Calculator({ onApplyResult }) {
+  const [paso, setPaso] = useState(0);
+  const reducirMovimiento = useReducedMotion();
+  const irPaso = next => {
+    setImcCalcTarget(null);
+    setShowWeightHelper(false);
+    setShowIntakeHelp(false);
+    setPaso(next);
+  };
   // Paso 0: muy alto riesgo por indicación médica (corta el protocolo si aplica).
   const [medicalHighRisk, setMedicalHighRisk] = useState(null); // null | true | false
   const [medicalReasons, setMedicalReasons] = useState([]);
@@ -169,6 +179,12 @@ export default function NRS2002Calculator({ onApplyResult }) {
 
   const screeningComplete = Object.values(screeningAnswers).every(v => v !== null);
   const needsFullAssessment = Object.values(screeningAnswers).some(v => v === true);
+  useEffect(() => {
+    if (screeningComplete && needsFullAssessment) {
+      setShowFullAssessment(true);
+      irPaso(3);
+    }
+  }, [screeningComplete, needsFullAssessment]);
   const screeningSummary = {
     'IMC < 20,5 kg/m²': screeningAnswers.lowIMC === null ? 'No contestado' : screeningAnswers.lowIMC ? 'Sí' : 'No',
     'Pérdida de peso últimos 3 meses': screeningAnswers.weightLoss === null ? 'No contestado' : screeningAnswers.weightLoss ? 'Sí' : 'No',
@@ -224,6 +240,7 @@ export default function NRS2002Calculator({ onApplyResult }) {
   };
 
   const resetCalculator = () => {
+    setPaso(0);
     setMedicalHighRisk(null);
     setMedicalReasons([]);
     setNutritionalException(null);
@@ -278,7 +295,7 @@ export default function NRS2002Calculator({ onApplyResult }) {
   const isExceptionCutoff = nutritionalException === 'no';
   const isMedicalHighRiskCutoff = nutritionalException === 'si' && medicalHighRisk === true;
   const shouldShowMedicalHighRisk = nutritionalException === 'si';
-  const shouldShowNrsScreening = shouldShowMedicalHighRisk && medicalHighRisk !== true;
+  const shouldShowNrsScreening = shouldShowMedicalHighRisk && medicalHighRisk === false;
   const printOnly = isExceptionCutoff || isMedicalHighRiskCutoff;
 
   const resultData = (() => {
@@ -400,7 +417,14 @@ export default function NRS2002Calculator({ onApplyResult }) {
 
       <div className="space-y-6">
 
+        <div className="flex items-center justify-between gap-3">
+          <Button type="button" variant="ghost" disabled={paso === 0} onClick={() => irPaso(paso - 1)}><ChevronLeft className="mr-1 h-4 w-4" />Volver atrás</Button>
+          <p className="text-sm text-slate-600" aria-live="polite">{['1. Aplicación del tamizaje', '2. Riesgo por indicación médica', '3. Tamizaje inicial', '4. Evaluación formal'][paso]}</p>
+        </div>
+        <AnimatePresence mode="wait" initial={false}>
+        <motion.div key={paso} initial={{ opacity: 0, x: reducirMovimiento ? 0 : 18 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: reducirMovimiento ? 0 : -18 }} transition={{ duration: reducirMovimiento ? 0 : 0.2 }} className="space-y-6">
         {/* Excepción de evaluación nutricional */}
+        {paso === 0 && (
         <div className="rounded-xl p-5 border-2 border-slate-200 bg-white">
           <h4 className="font-bold text-slate-900 mb-2 flex items-center gap-2">
             <span className="bg-slate-700 text-white rounded-full w-6 h-6 flex items-center justify-center text-sm">0</span>
@@ -413,7 +437,7 @@ export default function NRS2002Calculator({ onApplyResult }) {
             <Button
               variant={nutritionalException === 'si' ? 'default' : 'outline'}
               size="sm"
-              onClick={() => setNutritionalException('si')}
+              onClick={() => { setNutritionalException('si'); irPaso(1); }}
               className={nutritionalException === 'si' ? 'bg-slate-700 hover:bg-slate-800' : ''}
             >Sí, aplicar tamizaje</Button>
             <Button
@@ -435,8 +459,10 @@ export default function NRS2002Calculator({ onApplyResult }) {
           )}
         </div>
 
+        )}
+
         {/* Etapa 1: Muy alto riesgo por indicación médica (corta el protocolo) */}
-        {shouldShowMedicalHighRisk && (
+        {paso === 1 && shouldShowMedicalHighRisk && (
         <div className={`rounded-xl p-5 border-2 ${medicalHighRisk === true ? 'bg-red-50 border-red-300' : 'bg-white border-slate-200'}`}>
           <h4 className="font-bold text-slate-900 mb-3 flex items-center gap-2">
             <span className="bg-red-600 text-white rounded-full w-6 h-6 flex items-center justify-center text-sm">0</span>
@@ -460,7 +486,7 @@ export default function NRS2002Calculator({ onApplyResult }) {
             <Button
               variant={medicalHighRisk === false ? 'default' : 'outline'}
               size="sm"
-              onClick={() => { setMedicalHighRisk(false); setMedicalReasons([]); }}
+              onClick={() => { setMedicalHighRisk(false); setMedicalReasons([]); irPaso(2); }}
             >No, aplicar tamizaje NRS-2002</Button>
           </div>
 
@@ -492,7 +518,7 @@ export default function NRS2002Calculator({ onApplyResult }) {
 
       {/* Si hay excepción o alto riesgo médico, no se muestra el resto del tamizaje */}
       {shouldShowNrsScreening && (<>
-        <div className="bg-white rounded-xl p-5 border border-slate-200">
+        {paso === 2 && <div className="bg-white rounded-xl p-5 border border-slate-200">
           <h4 className="font-bold text-slate-900 mb-4 flex items-center gap-2">
             <span className="bg-blue-600 text-white rounded-full w-6 h-6 flex items-center justify-center text-sm">1</span>
             Tamizaje Inicial (4 preguntas)
@@ -605,7 +631,7 @@ export default function NRS2002Calculator({ onApplyResult }) {
             </div>
           )}
 
-          {screeningComplete && needsFullAssessment && !showFullAssessment && (
+          {screeningComplete && needsFullAssessment && (
             <div className="mt-4">
               <div className="p-4 bg-amber-50 border border-amber-200 rounded-lg mb-3">
                 <div className="flex items-start gap-2">
@@ -618,15 +644,15 @@ export default function NRS2002Calculator({ onApplyResult }) {
                   </div>
                 </div>
               </div>
-              <Button onClick={() => setShowFullAssessment(true)} className="w-full">
+              <Button onClick={() => { setShowFullAssessment(true); irPaso(3); }} className="w-full">
                 Continuar a Evaluación Formal →
               </Button>
             </div>
           )}
-        </div>
+        </div>}
 
         {/* Etapa 2: Evaluación Formal */}
-        {showFullAssessment && (
+        {paso === 3 && showFullAssessment && (
           <div className="bg-white rounded-xl p-5 border border-slate-200">
             <h4 className="font-bold text-slate-900 mb-4 flex items-center gap-2">
               <span className="bg-purple-600 text-white rounded-full w-6 h-6 flex items-center justify-center text-sm">2</span>
@@ -637,11 +663,13 @@ export default function NRS2002Calculator({ onApplyResult }) {
               {/* Estado Nutricional */}
               <div>
                 <div className="flex items-center justify-between gap-2 mb-3 flex-wrap">
-                  <Label className="font-semibold">Estado Nutricional</Label>
-                  <div className="flex flex-wrap gap-2">
+                  <div className="flex items-center gap-2"><Label className="font-semibold">Estado Nutricional</Label>
+                    <TooltipProvider delayDuration={150}><Tooltip><TooltipTrigger asChild><button type="button" aria-label="¿Para qué sirven las ayudas?" className="rounded-full p-1 text-slate-500 hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-blue-500"><CircleHelp className="h-4 w-4" /></button></TooltipTrigger><TooltipContent className="max-w-xs text-sm">Apoyos para responder las preguntas: calcula la pérdida de peso, estima la ingesta o calcula el IMC. Revisa el resultado y pulsa Aplicar para usarlo y cerrar la ayuda.</TooltipContent></Tooltip></TooltipProvider>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2"><span className="text-xs text-slate-500">Ayudas para responder</span>
                     <button
                       type="button"
-                      onClick={() => setShowWeightHelper(v => !v)}
+                      onClick={() => { setShowWeightHelper(v => !v); setShowIntakeHelp(false); setImcCalcTarget(null); }}
                       className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wide text-emerald-700 hover:text-emerald-900 hover:bg-emerald-100 border border-emerald-300 rounded px-2 py-1"
                       title="Calcular el % de baja de peso con peso habitual y actual"
                     >
@@ -650,7 +678,7 @@ export default function NRS2002Calculator({ onApplyResult }) {
                     </button>
                     <button
                       type="button"
-                      onClick={() => setShowIntakeHelp(v => !v)}
+                      onClick={() => { setShowIntakeHelp(v => !v); setShowWeightHelper(false); setImcCalcTarget(null); }}
                       className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wide text-amber-700 hover:text-amber-900 hover:bg-amber-100 border border-amber-300 rounded px-2 py-1"
                       title="Ejemplos para estimar la ingesta de la última semana"
                     >
@@ -659,7 +687,7 @@ export default function NRS2002Calculator({ onApplyResult }) {
                     </button>
                     <button
                       type="button"
-                      onClick={() => setImcCalcTarget(t => t === 'estado' ? null : 'estado')}
+                      onClick={() => { setImcCalcTarget(t => t === 'estado' ? null : 'estado'); setShowWeightHelper(false); setShowIntakeHelp(false); }}
                       className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wide text-blue-700 hover:text-blue-900 hover:bg-blue-100 border border-blue-300 rounded px-2 py-1"
                       title="Mini calculadora de IMC — sugiere categoría según resultado"
                     >
@@ -702,7 +730,7 @@ export default function NRS2002Calculator({ onApplyResult }) {
                     <button
                       type="button"
                       disabled={weightStatus === null}
-                      onClick={() => setFullScore(prev => ({ ...prev, nutritionalStatus: weightStatus }))}
+                      onClick={() => { setFullScore(prev => ({ ...prev, nutritionalStatus: weightStatus })); setShowWeightHelper(false); }}
                       className="mt-2 inline-flex items-center gap-1 rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
                     >
                       <CheckCircle2 className="h-3.5 w-3.5" /> Aplicar al estado nutricional
@@ -736,7 +764,7 @@ export default function NRS2002Calculator({ onApplyResult }) {
                     <button
                       type="button"
                       disabled={intakeSel === null}
-                      onClick={() => setFullScore(prev => ({ ...prev, nutritionalStatus: intakeSel }))}
+                      onClick={() => { setFullScore(prev => ({ ...prev, nutritionalStatus: intakeSel })); setShowIntakeHelp(false); }}
                       className="mt-2 inline-flex items-center gap-1 rounded-md bg-amber-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-amber-700 disabled:opacity-50"
                     >
                       <CheckCircle2 className="h-3.5 w-3.5" /> Aplicar al estado nutricional
@@ -936,6 +964,9 @@ export default function NRS2002Calculator({ onApplyResult }) {
           </Button>
         )}
       </>)}
+
+        </motion.div>
+        </AnimatePresence>
 
         {/* Botón global para reiniciar también cuando se cortó el protocolo por alto riesgo médico */}
         {medicalHighRisk === true && medicalReasons.length > 0 && (
