@@ -128,12 +128,11 @@ export default function NRS2002Calculator({ onApplyResult }) {
               <p className="text-xs text-violet-900">Compara con el dato del paciente, no solo con su apariencia. El valor violeta es un límite de referencia.</p>
               <div className="flex flex-wrap gap-2">
                 <Button type="button" size="sm" onClick={() => { setScreeningAnswers(prev => ({ ...prev, lowIMC: true })); setImcCalcTarget(null); }}>
-                  {referencia.campo === 'talla' ? 'Más delgado: pesa menos · Sí' : 'Es más alto que el límite · Sí'}
+                  {referencia.campo === 'talla' ? 'Más delgado' : 'Más alto'}
                 </Button>
                 <Button type="button" variant="outline" size="sm" onClick={() => { setScreeningAnswers(prev => ({ ...prev, lowIMC: false })); setImcCalcTarget(null); }}>
-                  {referencia.campo === 'talla' ? 'Igual o más robusto: pesa igual o más · No' : 'Mide igual o menos que el límite · No'}
+                  {referencia.campo === 'talla' ? 'Más robusto' : 'Más bajo'}
                 </Button>
-                <Button type="button" variant="ghost" size="sm" onClick={() => { setScreeningAnswers(prev => ({ ...prev, lowIMC: null })); setImcCalcTarget(null); }}>No puedo determinarlo</Button>
               </div>
             </div>}
             <p className="text-xs">Equivalencia a IMC 20,5; no estima una medida real. Los valores mostrados están redondeados: si está cerca del límite, usa peso y talla para calcular.</p>
