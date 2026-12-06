@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Calculator, AlertCircle, CheckCircle2, Info, CircleHelp, ChevronLeft } from 'lucide-react';
+import { ayudaImc } from '@/lib/nrsImc';
 import CalculatorWrapper from '../calculator/CalculatorWrapper';
 import HospitalLocationIndexDialog from '@/components/hospitalizados/HospitalLocationIndexDialog';
 import { nrsEvaluation, savePendingClinicalResult } from '@/lib/hospitalNrsRegistry';
@@ -46,6 +47,7 @@ export default function NRS2002Calculator({ onApplyResult }) {
   // evaluación formal). `imcCalcTarget` marca quién la abrió para que el botón
   // "Usar resultado" sepa a dónde aplicar.
   const [imcCalcTarget, setImcCalcTarget] = useState(null); // null | 'q1' | 'estado'
+  const [imcMode, setImcMode] = useState('calculo');
   const [imcWeight, setImcWeight] = useState(''); // kg
   const [imcHeight, setImcHeight] = useState(''); // cm
 
@@ -74,13 +76,7 @@ export default function NRS2002Calculator({ onApplyResult }) {
     return 1;                                   // >5% y ≤15% en 3 meses: leve
   })();
   const STATUS_LABEL = ['Normal (0 pts)', 'Desnutrición leve (1 pt)', 'Desnutrición moderada (2 pts)', 'Desnutrición grave (3 pts)'];
-  const imcValue = (() => {
-    const w = parseFloat(String(imcWeight).replace(',', '.'));
-    const hCm = parseFloat(String(imcHeight).replace(',', '.'));
-    if (!w || !hCm || w <= 0 || hCm <= 0) return null;
-    const hM = hCm > 3 ? hCm / 100 : hCm; // tolera ingreso en metros
-    return +(w / (hM * hM)).toFixed(1);
-  })();
+  const { imc: imcValue, limite: pesoLimite, bajoLimite } = ayudaImc(imcWeight, imcHeight);
   // Sugerencia de categoría de Estado Nutricional según IMC (cuando se calcula
   // desde la evaluación formal). El usuario igual puede confirmar/cambiar.
   const suggestedNutritionalCategory = (() => {
@@ -94,7 +90,7 @@ export default function NRS2002Calculator({ onApplyResult }) {
     if (imcCalcTarget === 'q1') {
       // Q1 del tamizaje + propagar la categoría de Estado Nutricional sugerida
       // al paso 2 (evaluación formal) para no obligar a recalcular después.
-      setScreeningAnswers(prev => ({ ...prev, lowIMC: imcValue < 20.5 }));
+      setScreeningAnswers(prev => ({ ...prev, lowIMC: bajoLimite }));
       if (suggestedNutritionalCategory) {
         setFullScore(prev => ({ ...prev, nutritionalStatus: suggestedNutritionalCategory.value }));
       }
@@ -108,7 +104,18 @@ export default function NRS2002Calculator({ onApplyResult }) {
   const renderImcPanel = (target) => {
     if (imcCalcTarget !== target) return null;
     return (
-      <div className="mt-3 grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto_auto] gap-2 items-end bg-white border border-blue-200 rounded-lg p-3">
+      <div className="mt-3 space-y-3 rounded-lg border border-blue-200 bg-white p-3">
+        {target === 'q1' && <>
+          <div className="flex flex-wrap gap-2" aria-label="Tipo de ayuda para IMC">
+            {[['calculo', 'Tengo peso y talla'], ['tabla', 'Consultar por talla']].map(([modo, texto]) => <Button key={modo} type="button" size="sm" variant={imcMode === modo ? 'default' : 'outline'} aria-pressed={imcMode === modo} onClick={() => setImcMode(modo)}>{texto}</Button>)}
+          </div>
+          {imcMode === 'tabla' && <div className="rounded-lg bg-blue-50 p-3 text-sm text-blue-950">
+            <p className="font-semibold">{pesoLimite === null ? 'Ingresa la talla para consultar el peso límite.' : `Peso límite para IMC 20,5: aproximadamente ${pesoLimite.toFixed(1).replace('.', ',')} kg.`}</p>
+            <p className="mt-1">La tabla muestra un peso límite según la talla; no estima el peso real del paciente. Ingresa su peso para confirmar la respuesta.</p>
+            <p className="mt-1 text-xs">Por debajo del límite corresponde «Sí». En el límite o por encima corresponde «No». La comparación usa valores sin redondear.</p>
+          </div>}
+        </>}
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div>
           <Label className="text-[11px] text-slate-600">Peso (kg)</Label>
           <input
@@ -138,7 +145,7 @@ export default function NRS2002Calculator({ onApplyResult }) {
           'bg-emerald-100 text-emerald-800 border border-emerald-300'
         }`}>
           <div className="text-[9px] uppercase tracking-wide opacity-70">IMC</div>
-          <div className="text-base font-bold leading-tight">{imcValue ?? '—'}</div>
+          <div className="text-base font-bold leading-tight">{imcValue == null ? '—' : imcValue.toFixed(2).replace('.', ',')}</div>
           <div className="text-[9px] opacity-80">
             {imcValue == null ? '' : imcValue < 18.5 ? '< 18,5' : imcValue < 20.5 ? '< 20,5' : '≥ 20,5'}
           </div>
@@ -149,7 +156,9 @@ export default function NRS2002Calculator({ onApplyResult }) {
           disabled={imcValue == null}
           className="h-9"
           title={target === 'q1' ? 'Aplica el resultado a la pregunta 1' : 'Aplica la categoría sugerida al Estado Nutricional'}
-        >Usar resultado</Button>
+        >{target === 'q1' ? 'Aplicar respuesta y cerrar' : 'Aplicar resultado y cerrar'}</Button>
+        </div>
+        {target === 'q1' && <p className="text-sm font-semibold" aria-live="polite">{bajoLimite === null ? 'Respuesta pendiente: completa peso y talla.' : `Respuesta sugerida: ${bajoLimite ? 'Sí, IMC < 20,5' : 'No, IMC ≥ 20,5'}.`}</p>}
         {suggestedNutritionalCategory && (
           <p className="sm:col-span-4 text-[11px] text-slate-600 italic">
             {target === 'q1'
@@ -256,6 +265,7 @@ export default function NRS2002Calculator({ onApplyResult }) {
       age: 0
     });
     setShowFullAssessment(false);
+    setImcMode('calculo');
     setImcWeight('');
     setImcHeight('');
     setImcCalcTarget(null);
@@ -546,10 +556,10 @@ export default function NRS2002Calculator({ onApplyResult }) {
                   type="button"
                   onClick={() => setImcCalcTarget(t => t === 'q1' ? null : 'q1')}
                   className="ml-1 inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wide text-blue-700 hover:text-blue-900 hover:bg-blue-100 border border-blue-300 rounded px-2 py-1"
-                  title="Mini calculadora de IMC con peso y talla"
+                  title="Apoyo para responder: calcula el IMC o consulta el peso límite según talla"
                 >
                   <Calculator className="h-3 w-3" />
-                  Calcular IMC
+                  Ayuda para responder
                 </button>
               </div>
 
