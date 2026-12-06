@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Calculator, AlertCircle, CheckCircle2, Info, CircleHelp, ChevronLeft } from 'lucide-react';
-import { ayudaImc } from '@/lib/nrsImc';
+import { ayudaImc, referenciaImc } from '@/lib/nrsImc';
 import CalculatorWrapper from '../calculator/CalculatorWrapper';
 import HospitalLocationIndexDialog from '@/components/hospitalizados/HospitalLocationIndexDialog';
 import { nrsEvaluation, savePendingClinicalResult } from '@/lib/hospitalNrsRegistry';
@@ -48,6 +48,11 @@ export default function NRS2002Calculator({ onApplyResult }) {
   // "Usar resultado" sepa a dónde aplicar.
   const [imcCalcTarget, setImcCalcTarget] = useState(null); // null | 'q1' | 'estado'
   const [imcMode, setImcMode] = useState('calculo');
+  const [referencia, setReferencia] = useState({ campo: 'talla', valor: '' });
+  const equivalencia = referenciaImc(referencia.campo, referencia.valor);
+  const valorReferencia = campo => referencia.campo === campo
+    ? referencia.valor
+    : equivalencia ? equivalencia[campo].toFixed(1).replace('.', ',') : '';
   const [imcWeight, setImcWeight] = useState(''); // kg
   const [imcHeight, setImcHeight] = useState(''); // cm
 
@@ -110,19 +115,29 @@ export default function NRS2002Calculator({ onApplyResult }) {
             {[['calculo', 'Tengo peso y talla'], ['tabla', 'No tengo los datos']].map(([modo, texto]) => <Button key={modo} type="button" size="sm" variant={imcMode === modo ? 'default' : 'outline'} aria-pressed={imcMode === modo} onClick={() => setImcMode(modo)}>{texto}</Button>)}
           </div>
           {imcMode === 'tabla' && <div className="space-y-3 rounded-lg bg-blue-50 p-3 text-sm text-blue-950">
-            <p className="font-semibold">¿A quién orienta esta ayuda?</p>
-            <p>Al paciente sin peso y talla medidos disponibles, pero con antecedentes o estimaciones de ambos que permitan orientar esta pregunta. Si no conoces ninguno, la tabla no permite determinar su IMC.</p>
-            <p><strong>Cómo usarla:</strong> busca la talla aproximada y compara el peso conocido o estimado con el peso límite. Si está por debajo, orienta a IMC menor de 20,5. No uses el peso de la tabla como si fuera el peso del paciente.</p>
-            <div className="overflow-x-auto rounded-lg border border-blue-200 bg-white">
-              <table className="w-full text-left"><caption className="px-3 py-2 text-left font-semibold">Referencia rápida · peso equivalente a IMC 20,5</caption>
-                <thead><tr className="border-t border-blue-100"><th className="px-3 py-2" scope="col">Talla</th><th className="px-3 py-2" scope="col">Peso límite aproximado</th></tr></thead>
-                <tbody>{[150, 160, 170, 180, 190].map(cm => <tr key={cm} className="border-t border-blue-100"><td className="px-3 py-1.5">{cm} cm</td><td className="px-3 py-1.5">{ayudaImc('', cm).limite.toFixed(1).replace('.', ',')} kg</td></tr>)}</tbody>
-              </table>
+            <p className="font-semibold">Referencia para IMC 20,5 kg/m²</p>
+            <p>Ingresa peso o talla: el otro cuadro se completa automáticamente.</p>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {[['peso', 'Peso (kg)', 'Ej.: 59,2'], ['talla', 'Talla (cm)', 'Ej.: 170']].map(([campo, etiqueta, ejemplo]) => <label key={campo} className="block font-medium">
+                <span className="flex items-center justify-between gap-2">{etiqueta}{equivalencia && referencia.campo !== campo && <span className="text-xs font-normal text-blue-700">Calculado · límite</span>}</span>
+                <input type="text" inputMode="decimal" value={valorReferencia(campo)} onChange={e => setReferencia({ campo, valor: e.target.value })} placeholder={ejemplo} className={`mt-1 h-10 w-full rounded-md border px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 ${equivalencia && referencia.campo !== campo ? 'border-violet-400 bg-violet-100 font-bold text-violet-950' : 'border-blue-200 bg-white'}`} />
+              </label>)}
             </div>
-            <p><strong>Ejemplo:</strong> talla aproximada de 170 cm y peso estimado de 55 kg: está por debajo de 59,2 kg, lo que orienta a responder «Sí».</p>
-            <p className="text-xs">Es una orientación, no una medición. Si estás cerca del límite o los datos son inciertos, consigue medidas fiables antes de decidir. Sin información suficiente, deja la pregunta pendiente; no equivale a «No».</p>
-            <a href="https://www.espen.org/documents/Screening.pdf" target="_blank" rel="noreferrer" className="block text-xs underline">Referencia del corte de IMC: NRS-2002 · ESPEN</a>
-            <Button type="button" variant="outline" size="sm" onClick={() => setImcCalcTarget(null)}>Entendido, cerrar ayuda</Button>
+            {equivalencia && <div className="space-y-3 rounded-lg border border-violet-300 bg-violet-50 p-3">
+              <p className="font-bold text-violet-950">¿Se acerca {referencia.campo === 'talla' ? 'este peso' : 'esta talla'} al del paciente?</p>
+              <p className="text-xs text-violet-900">Compara con el dato del paciente, no solo con su apariencia. El valor violeta es un límite de referencia.</p>
+              <div className="flex flex-wrap gap-2">
+                <Button type="button" size="sm" onClick={() => { setScreeningAnswers(prev => ({ ...prev, lowIMC: true })); setImcCalcTarget(null); }}>
+                  {referencia.campo === 'talla' ? 'Más delgado: pesa menos · Sí' : 'Es más alto que el límite · Sí'}
+                </Button>
+                <Button type="button" variant="outline" size="sm" onClick={() => { setScreeningAnswers(prev => ({ ...prev, lowIMC: false })); setImcCalcTarget(null); }}>
+                  {referencia.campo === 'talla' ? 'Igual o más robusto: pesa igual o más · No' : 'Mide igual o menos que el límite · No'}
+                </Button>
+                <Button type="button" variant="ghost" size="sm" onClick={() => { setScreeningAnswers(prev => ({ ...prev, lowIMC: null })); setImcCalcTarget(null); }}>No puedo determinarlo</Button>
+              </div>
+            </div>}
+            <p className="text-xs">Equivalencia a IMC 20,5; no estima una medida real. Los valores mostrados están redondeados: si está cerca del límite, usa peso y talla para calcular.</p>
+            <Button type="button" variant="outline" size="sm" onClick={() => setImcCalcTarget(null)}>Cerrar ayuda</Button>
           </div>}
         </>}
         {(target !== 'q1' || imcMode === 'calculo') && <>
@@ -278,6 +293,7 @@ export default function NRS2002Calculator({ onApplyResult }) {
     });
     setShowFullAssessment(false);
     setImcMode('calculo');
+    setReferencia({ campo: 'talla', valor: '' });
     setImcWeight('');
     setImcHeight('');
     setImcCalcTarget(null);

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ayudaImc } from './nrsImc.js';
+import { ayudaImc, referenciaImc } from './nrsImc.js';
 test('talla sola muestra límite sin inventar una respuesta', () => {
   const r = ayudaImc('', '170');
   assert.ok(Math.abs(r.limite - 59.245) < 1e-10);
@@ -17,4 +17,14 @@ test('rechaza datos inválidos y admite metros y centímetros', () => {
   for (const v of ['', '0', '-1', 'Infinity', '68kg']) assert.equal(ayudaImc(v, '170').imc, null);
   assert.equal(ayudaImc('68', '0').bajoLimite, null);
   assert.deepEqual(ayudaImc('68', '170'), ayudaImc('68', '1,70'));
+});
+
+test('referencia bidireccional sin redondeos acumulados', () => {
+  const porTalla = referenciaImc('talla', '170');
+  assert.ok(Math.abs(porTalla.peso - 59.245) < 1e-10);
+  assert.deepEqual(porTalla, referenciaImc('talla', '1,70'));
+  const porPeso = referenciaImc('peso', String(porTalla.peso));
+  assert.ok(Math.abs(porPeso.talla - 170) < 1e-10);
+  assert.deepEqual(referenciaImc('peso', '82'), { peso: 82, talla: 200 });
+  for (const v of ['', '0', '-10', 'abc', 'Infinity']) assert.equal(referenciaImc('peso', v), null);
 });
