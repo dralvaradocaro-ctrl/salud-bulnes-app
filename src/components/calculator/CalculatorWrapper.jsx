@@ -8,6 +8,9 @@ import { Calculator, Printer, RotateCcw, User } from 'lucide-react';
 import PrintableResult from './PrintableResult';
 import { SERVICIOS, camasDelServicio } from '@/lib/hospitalSuggestions';
 
+// Registro clínico suspendido hasta nueva indicación; conserva el flujo para reactivarlo.
+const CLINICAL_RECORDING_ENABLED = false;
+
 // Formato RUT chileno: 12345678K → 12.345.678-K.
 // Acepta dígitos y "k"/"K". El último carácter es el dígito verificador.
 function formatRut(raw) {
@@ -46,16 +49,16 @@ export default function CalculatorWrapper({
     servicio: '',
     cama: '',
   });
-  const pacienteGeneral = useAplicarPacienteGeneral(p => setPatientInfo(actual => ({ ...actual, name: p.nombre, rut: p.rut })), showPatientInfo && !embeddedPatientContext && !requestRecordLocation && !onRecordResult);
+  const pacienteGeneral = useAplicarPacienteGeneral(p => setPatientInfo(actual => ({ ...actual, name: p.nombre, rut: p.rut })), CLINICAL_RECORDING_ENABLED && showPatientInfo && !embeddedPatientContext && !requestRecordLocation && !onRecordResult);
   const [isPrintMode, setIsPrintMode] = useState(false);
   const [printTimestamp, setPrintTimestamp] = useState(null);
   const [printError, setPrintError] = useState('');
   // Modo de uso: 'consultivo' (sin datos de paciente) o 'registro' (nombre/RUT obligatorios).
-  const [mode, setMode] = useState(defaultMode);
+  const [mode, setMode] = useState(CLINICAL_RECORDING_ENABLED ? defaultMode : 'consultivo');
   // Identidad y cama capturadas al guardar, para estamparlas en el impreso.
   const [recordContext, setRecordContext] = useState(null);
 
-  const recordsClinicalResult = showPatientInfo && !embeddedPatientContext && mode === 'registro';
+  const recordsClinicalResult = CLINICAL_RECORDING_ENABLED && showPatientInfo && !embeddedPatientContext && mode === 'registro';
   const needsPatient = recordsClinicalResult && !requestRecordLocation;
   const patientValid = !needsPatient || (patientInfo.name.trim() !== '' && patientInfo.rut.trim() !== '');
   // En registro clínico contra una cama, la identidad se pide en el selector de
@@ -126,7 +129,7 @@ export default function CalculatorWrapper({
       </div>
 
       {/* Modo de uso: consultivo (sin datos) o registro clínico (paciente obligatorio) */}
-      {showPatientInfo && !embeddedPatientContext && (
+      {CLINICAL_RECORDING_ENABLED && showPatientInfo && !embeddedPatientContext && (
         <div className="mb-5">
           <div className="inline-flex rounded-full border border-slate-200 bg-white p-1 text-xs font-semibold shadow-sm">
             <button
