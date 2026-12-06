@@ -43,7 +43,11 @@ function ScreeningQuestionHelp({ question, children }) {
             <HelpIcon className="h-4 w-4" aria-hidden="true" />
           </button>
         </TooltipTrigger>
-        <TooltipContent side="top" className="max-w-sm max-h-[var(--radix-tooltip-content-available-height)] overflow-y-auto text-sm leading-relaxed">
+        <TooltipContent
+          side="top"
+          collisionPadding={16}
+          className={`max-h-[var(--radix-tooltip-content-available-height)] overflow-y-auto text-sm leading-relaxed ${question === 4 ? 'w-[32rem] max-w-[calc(100vw-2rem)] p-4' : 'max-w-sm'}`}
+        >
           {children}
         </TooltipContent>
       </Tooltip>
@@ -671,15 +675,19 @@ export default function NRS2002Calculator({ onApplyResult }) {
               <div className="mb-2 flex items-center gap-1">
                 <Label className="text-sm font-semibold">4. ¿Está el paciente gravemente enfermo?</Label>
                 <ScreeningQuestionHelp question={4}>
-                  <div className="space-y-2">
-                    <p className="font-semibold">¿Cuándo considerar a un paciente gravemente enfermo?</p>
-                    <p><strong>En nuestro centro:</strong> habitualmente no se maneja este perfil de pacientes, por lo que la respuesta parte en «No». En casos excepcionales, marcar «Sí» según la condición clínica actual y la evaluación del tratante.</p>
-                    <p>Cuadro crítico con compromiso vital, estrés metabólico severo o falla orgánica grave, independiente de la unidad donde esté hospitalizado.</p>
-                    <p><strong>Orienta a Sí:</strong> shock persistente, drogas vasoactivas, soporte ventilatorio avanzado, Glasgow ≤8 agudo, falla orgánica grave, traumatismo craneoencefálico grave o indicación de UCI. Ejemplos: cetoacidosis diabética grave o pancreatitis grave.</p>
-                    <p><strong>No implica gravedad por sí solo:</strong> hospitalización, antibióticos EV, oxígeno convencional, edad avanzada, fragilidad, postración, cáncer o cuidados paliativos.</p>
-                    <p><strong>Habitualmente No, si está estable:</strong> pielonefritis sin compromiso sistémico grave, neumonía con poco oxígeno, insuficiencia cardíaca descompensada estable, traumatismo simple o ACV en rehabilitación, e infarto tratado sin complicaciones.</p>
-                    <p><strong>Si hay dudas:</strong> consultar al tratante. En fin de vida, revisar también si corresponde aplicar el tamizaje.</p>
-                    <p>El tamizaje detecta riesgo nutricional; no exige a Enfermería definir la gravedad metabólica. Responder Sí no asigna automáticamente 3 puntos.</p>
+                  <div className="space-y-3">
+                    <p className="font-semibold">¿Cuándo responder «Sí»?</p>
+                    <p>En nuestro centro este perfil es excepcional: se inicia en <strong>«No»</strong>. Cambiar a <strong>«Sí»</strong> ante un cuadro crítico, según evaluación del tratante.</p>
+                    <div>
+                      <p className="font-semibold">Orienta a «Sí»</p>
+                      <p>Shock o vasoactivos, ventilación avanzada, Glasgow ≤8 agudo, falla orgánica grave, traumatismo craneal grave o indicación de UCI. Ejemplos: cetoacidosis diabética grave y pancreatitis grave.</p>
+                    </div>
+                    <div>
+                      <p className="font-semibold">Habitualmente «No», si está estable</p>
+                      <p>Pielonefritis sin complicaciones, neumonía con poco oxígeno, insuficiencia cardíaca estable, traumatismo simple o ACV en rehabilitación e infarto tratado sin complicaciones.</p>
+                    </div>
+                    <p className="border-t border-current/20 pt-3">Hospitalización, antibióticos EV, oxígeno convencional, fragilidad, postración, cáncer o cuidados paliativos <strong>no bastan por sí solos</strong>.</p>
+                    <p className="text-xs">Ante dudas, consultar al tratante. En fin de vida, revisar si corresponde el tamizaje. Este detecta riesgo nutricional: no exige a Enfermería definir la gravedad metabólica ni asigna 3 puntos automáticamente al responder «Sí».</p>
                   </div>
                 </ScreeningQuestionHelp>
               </div>
