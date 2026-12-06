@@ -670,7 +670,12 @@ export default function NRS2002Calculator({ onApplyResult }) {
               <div className="mb-2 flex items-center gap-1">
                 <Label className="text-sm font-semibold">4. ¿Está el paciente gravemente enfermo?</Label>
                 <ScreeningQuestionHelp question={4}>
-                  Consulta al equipo tratante: «¿La enfermedad actual es grave, por ejemplo, requiere cuidados intensivos?». Esta respuesta se basa en la evaluación clínica.
+                  <div className="space-y-2">
+                    <p><strong>¿El cuadro actual es grave?</strong> Considera el diagnóstico y su evolución, no solo estar hospitalizado.</p>
+                    <p><strong>Puede ser Sí:</strong> cetoacidosis diabética grave o pancreatitis grave, según evaluación médica.</p>
+                    <p><strong>Habitualmente No, si está estable:</strong> pielonefritis sin complicaciones, neumonía con bajo requerimiento de oxígeno, traumatismo simple o ACV en rehabilitación, e infarto ya tratado sin complicaciones.</p>
+                    <p><strong>Fin de vida:</strong> revisar con el tratante si corresponde aplicar el tamizaje y los objetivos de cuidado; no marcar Sí automáticamente.</p>
+                  </div>
                 </ScreeningQuestionHelp>
               </div>
               <div className="flex gap-2">
