@@ -27,6 +27,29 @@ const MEDICAL_HIGH_RISK_REASONS = [
   'Otra indicación médica explícita del clínico tratante',
 ];
 
+function ScreeningQuestionHelp({ question, children }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <TooltipProvider delayDuration={150}>
+      <Tooltip open={open} onOpenChange={setOpen}>
+        <TooltipTrigger asChild>
+          <button
+            type="button"
+            aria-label={`Ayuda para responder la pregunta ${question}`}
+            onClick={() => setOpen(true)}
+            className="shrink-0 rounded-full p-1 text-slate-500 hover:bg-slate-200 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+          >
+            <CircleHelp className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </TooltipTrigger>
+        <TooltipContent side="top" className="max-w-xs text-sm leading-relaxed">
+          {children}
+        </TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
+  );
+}
+
 export default function NRS2002Calculator({ onApplyResult }) {
   const [paso, setPaso] = useState(0);
   const reducirMovimiento = useReducedMotion();
@@ -594,7 +617,12 @@ export default function NRS2002Calculator({ onApplyResult }) {
             </div>
 
             <div className="p-4 bg-slate-50 rounded-lg">
-              <Label className="text-sm font-semibold mb-2 block">2. ¿Ha perdido peso en los últimos 3 meses?</Label>
+              <div className="mb-2 flex items-center gap-1">
+                <Label className="text-sm font-semibold">2. ¿Ha perdido peso en los últimos 3 meses?</Label>
+                <ScreeningQuestionHelp question={2}>
+                  Pregunta: «¿Cuánto pesaba hace 3 meses y cuánto pesa ahora? ¿Ha bajado de peso en ese período?». Si hace falta, consulta al cuidador o revisa pesos previos.
+                </ScreeningQuestionHelp>
+              </div>
               <div className="flex gap-2">
                 <Button
                   variant={screeningAnswers.weightLoss === true ? 'default' : 'outline'}
@@ -614,7 +642,12 @@ export default function NRS2002Calculator({ onApplyResult }) {
             </div>
 
             <div className="p-4 bg-slate-50 rounded-lg">
-              <Label className="text-sm font-semibold mb-2 block">3. ¿Ha disminuido su ingesta alimentaria en la última semana?</Label>
+              <div className="mb-2 flex items-center gap-1">
+                <Label className="text-sm font-semibold">3. ¿Ha disminuido su ingesta alimentaria en la última semana?</Label>
+                <ScreeningQuestionHelp question={3}>
+                  Pregunta: «Durante la última semana, ¿ha comido menos de lo habitual? ¿Porciones más pequeñas, menos comidas o días sin comer?». Compara con lo que comía normalmente.
+                </ScreeningQuestionHelp>
+              </div>
               <div className="flex gap-2">
                 <Button
                   variant={screeningAnswers.reducedIntake === true ? 'default' : 'outline'}
@@ -634,7 +667,12 @@ export default function NRS2002Calculator({ onApplyResult }) {
             </div>
 
             <div className="p-4 bg-slate-50 rounded-lg">
-              <Label className="text-sm font-semibold mb-2 block">4. ¿Está el paciente gravemente enfermo?</Label>
+              <div className="mb-2 flex items-center gap-1">
+                <Label className="text-sm font-semibold">4. ¿Está el paciente gravemente enfermo?</Label>
+                <ScreeningQuestionHelp question={4}>
+                  Consulta al equipo tratante: «¿La enfermedad actual es grave, por ejemplo, requiere cuidados intensivos?». Esta respuesta se basa en la evaluación clínica.
+                </ScreeningQuestionHelp>
+              </div>
               <div className="flex gap-2">
                 <Button
                   variant={screeningAnswers.severeIllness === true ? 'default' : 'outline'}
