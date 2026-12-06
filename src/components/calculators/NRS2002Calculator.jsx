@@ -127,7 +127,7 @@ export default function NRS2002Calculator({ onApplyResult }) {
               <p className="font-bold text-violet-950">¿Se acerca {referencia.campo === 'talla' ? 'este peso' : 'esta talla'} al del paciente?</p>
               <p className="text-xs text-violet-900">Compara con el dato del paciente, no solo con su apariencia. El valor violeta es un límite de referencia.</p>
               <div className="flex flex-wrap gap-2">
-                <Button type="button" size="sm" onClick={() => { setScreeningAnswers(prev => ({ ...prev, lowIMC: true })); setImcCalcTarget(null); }}>
+                <Button type="button" variant="outline" size="sm" onClick={() => { setScreeningAnswers(prev => ({ ...prev, lowIMC: true })); setImcCalcTarget(null); }}>
                   {referencia.campo === 'talla' ? 'Más delgado' : 'Más alto'}
                 </Button>
                 <Button type="button" variant="outline" size="sm" onClick={() => { setScreeningAnswers(prev => ({ ...prev, lowIMC: false })); setImcCalcTarget(null); }}>
