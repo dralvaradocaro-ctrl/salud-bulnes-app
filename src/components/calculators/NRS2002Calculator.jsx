@@ -28,6 +28,7 @@ const MEDICAL_HIGH_RISK_REASONS = [
 ];
 
 function ScreeningQuestionHelp({ question, children }) {
+  const HelpIcon = question === 4 ? Info : CircleHelp;
   const [open, setOpen] = useState(false);
   return (
     <TooltipProvider delayDuration={150}>
@@ -39,10 +40,10 @@ function ScreeningQuestionHelp({ question, children }) {
             onClick={() => setOpen(true)}
             className="shrink-0 rounded-full p-1 text-slate-500 hover:bg-slate-200 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
           >
-            <CircleHelp className="h-4 w-4" aria-hidden="true" />
+            <HelpIcon className="h-4 w-4" aria-hidden="true" />
           </button>
         </TooltipTrigger>
-        <TooltipContent side="top" className="max-w-xs text-sm leading-relaxed">
+        <TooltipContent side="top" className="max-w-sm max-h-[var(--radix-tooltip-content-available-height)] overflow-y-auto text-sm leading-relaxed">
           {children}
         </TooltipContent>
       </Tooltip>
@@ -224,7 +225,7 @@ export default function NRS2002Calculator({ onApplyResult }) {
     lowIMC: null,
     weightLoss: null,
     reducedIntake: null,
-    severeIllness: null
+    severeIllness: false
   });
   
   const [fullScore, setFullScore] = useState({
@@ -306,7 +307,7 @@ export default function NRS2002Calculator({ onApplyResult }) {
       lowIMC: null,
       weightLoss: null,
       reducedIntake: null,
-      severeIllness: null
+      severeIllness: false
     });
     setFullScore({
       nutritionalStatus: 0,
@@ -671,10 +672,14 @@ export default function NRS2002Calculator({ onApplyResult }) {
                 <Label className="text-sm font-semibold">4. ¿Está el paciente gravemente enfermo?</Label>
                 <ScreeningQuestionHelp question={4}>
                   <div className="space-y-2">
-                    <p><strong>¿El cuadro actual es grave?</strong> Considera el diagnóstico y su evolución, no solo estar hospitalizado.</p>
-                    <p><strong>Puede ser Sí:</strong> cetoacidosis diabética grave o pancreatitis grave, según evaluación médica.</p>
-                    <p><strong>Habitualmente No, si está estable:</strong> pielonefritis sin complicaciones, neumonía con bajo requerimiento de oxígeno, traumatismo simple o ACV en rehabilitación, e infarto ya tratado sin complicaciones.</p>
-                    <p><strong>Fin de vida:</strong> revisar con el tratante si corresponde aplicar el tamizaje y los objetivos de cuidado; no marcar Sí automáticamente.</p>
+                    <p className="font-semibold">¿Cuándo considerar a un paciente gravemente enfermo?</p>
+                    <p>Cuadro crítico con compromiso vital, estrés metabólico severo o falla orgánica grave, independiente de la unidad donde esté hospitalizado.</p>
+                    <p><strong>Orienta a Sí:</strong> shock persistente, drogas vasoactivas, soporte ventilatorio avanzado, Glasgow ≤8 agudo, falla orgánica grave, traumatismo craneoencefálico grave o indicación de UCI. Ejemplos: cetoacidosis diabética grave o pancreatitis grave.</p>
+                    <p><strong>No implica gravedad por sí solo:</strong> hospitalización, antibióticos EV, oxígeno convencional, edad avanzada, fragilidad, postración, cáncer o cuidados paliativos.</p>
+                    <p><strong>Habitualmente No, si está estable:</strong> pielonefritis sin compromiso sistémico grave, neumonía con poco oxígeno, insuficiencia cardíaca descompensada estable, traumatismo simple o ACV en rehabilitación, e infarto tratado sin complicaciones.</p>
+                    <p><strong>Si hay dudas:</strong> consultar al tratante. En fin de vida, revisar también si corresponde aplicar el tamizaje.</p>
+                    <p>El tamizaje detecta riesgo nutricional; no exige a Enfermería definir la gravedad metabólica. Responder Sí no asigna automáticamente 3 puntos.</p>
+                    <p className="text-[11px] leading-snug opacity-80">Basado en ESPEN: Kondrup et al. Clinical Nutrition. 2003;22(4):415–421. Criterios orientativos adaptados para baja complejidad; no son criterios originales validados por ESPEN y requieren aprobación institucional.</p>
                   </div>
                 </ScreeningQuestionHelp>
               </div>
