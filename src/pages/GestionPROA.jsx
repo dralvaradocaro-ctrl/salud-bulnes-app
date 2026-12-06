@@ -62,6 +62,7 @@ import {
   Trash2,
   UserPlus,
   Users,
+  X,
 } from 'lucide-react';
 import { printProaForm } from '@/components/visita-proa/proaPrint';
 
@@ -2421,11 +2422,11 @@ function GestionPROA() {
 
       <Dialog open={showPreAdmission} onOpenChange={(open) => { setShowPreAdmission(open); if (!open) setEditingEvolution(null); }}>
         <DialogContent
-          className="max-h-[92vh] min-w-0 w-[calc(100vw-1rem)] max-w-5xl overflow-x-hidden overflow-y-auto p-4 sm:p-6"
+          className="max-h-[92vh] min-w-0 w-[calc(100vw-1rem)] max-w-5xl overflow-x-hidden overflow-y-auto p-4 sm:p-6 [&>button.absolute]:hidden"
           onInteractOutside={(event) => event.preventDefault()}
         >
           <DialogHeader>
-            <div className="sticky -top-4 z-20 -mx-4 -mt-4 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white/95 px-4 py-3 pr-12 backdrop-blur sm:-top-6 sm:-mx-6 sm:-mt-6 sm:px-6 sm:pr-12">
+            <div className="sticky -top-4 z-20 -mx-4 -mt-4 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white/95 px-4 py-3 backdrop-blur sm:-top-6 sm:-mx-6 sm:-mt-6 sm:px-6">
               <DialogTitle className="flex items-center gap-2">
                 <UserPlus className="h-5 w-5 text-teal-700" />
                 {editingEvolution ? 'Editar evolución PROA guardada' : 'Evolución PROA · ingreso y seguimiento'}
@@ -2444,6 +2445,9 @@ function GestionPROA() {
                 <Button type="button" size="sm" onClick={() => savePreAdmission()} disabled={savingPreAdmission} className="gap-1.5 bg-teal-600 hover:bg-teal-700">
                   <Save className="h-4 w-4" />
                   {savingPreAdmission ? 'Guardando…' : editingEvolution ? 'Guardar cambios' : 'Guardar evolución'}
+                </Button>
+                <Button type="button" variant="outline" size="sm" onClick={() => { setShowPreAdmission(false); setEditingEvolution(null); }} title="Cerrar sin guardar" className="gap-1.5 border-slate-300 text-slate-700 hover:bg-slate-100">
+                  <X className="h-4 w-4" /> Cerrar
                 </Button>
               </div>
             </div>
