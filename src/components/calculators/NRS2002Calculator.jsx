@@ -673,13 +673,13 @@ export default function NRS2002Calculator({ onApplyResult }) {
                 <ScreeningQuestionHelp question={4}>
                   <div className="space-y-2">
                     <p className="font-semibold">¿Cuándo considerar a un paciente gravemente enfermo?</p>
+                    <p><strong>En nuestro centro:</strong> habitualmente no se maneja este perfil de pacientes, por lo que la respuesta parte en «No». En casos excepcionales, marcar «Sí» según la condición clínica actual y la evaluación del tratante.</p>
                     <p>Cuadro crítico con compromiso vital, estrés metabólico severo o falla orgánica grave, independiente de la unidad donde esté hospitalizado.</p>
                     <p><strong>Orienta a Sí:</strong> shock persistente, drogas vasoactivas, soporte ventilatorio avanzado, Glasgow ≤8 agudo, falla orgánica grave, traumatismo craneoencefálico grave o indicación de UCI. Ejemplos: cetoacidosis diabética grave o pancreatitis grave.</p>
                     <p><strong>No implica gravedad por sí solo:</strong> hospitalización, antibióticos EV, oxígeno convencional, edad avanzada, fragilidad, postración, cáncer o cuidados paliativos.</p>
                     <p><strong>Habitualmente No, si está estable:</strong> pielonefritis sin compromiso sistémico grave, neumonía con poco oxígeno, insuficiencia cardíaca descompensada estable, traumatismo simple o ACV en rehabilitación, e infarto tratado sin complicaciones.</p>
                     <p><strong>Si hay dudas:</strong> consultar al tratante. En fin de vida, revisar también si corresponde aplicar el tamizaje.</p>
                     <p>El tamizaje detecta riesgo nutricional; no exige a Enfermería definir la gravedad metabólica. Responder Sí no asigna automáticamente 3 puntos.</p>
-                    <p className="text-[11px] leading-snug opacity-80">Basado en ESPEN: Kondrup et al. Clinical Nutrition. 2003;22(4):415–421. Criterios orientativos adaptados para baja complejidad; no son criterios originales validados por ESPEN y requieren aprobación institucional.</p>
                   </div>
                 </ScreeningQuestionHelp>
               </div>
