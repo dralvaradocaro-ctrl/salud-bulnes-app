@@ -75,8 +75,24 @@ export default function CalculatorWrapper({
     setPrintTimestamp(new Date().toISOString());
     setIsPrintMode(true);
     setTimeout(() => {
+      // En Safari/iOS window.print() no bloquea: si salimos del modo impresión
+      // justo después, se imprime la página entera. Se sale al cerrar el diálogo.
+      const media = window.matchMedia?.('print');
+      let finished = false;
+      const finish = () => {
+        if (finished) return;
+        finished = true;
+        window.removeEventListener('afterprint', finish);
+        window.removeEventListener('pointerdown', finish);
+        media?.removeEventListener?.('change', onMedia);
+        setIsPrintMode(false);
+      };
+      const onMedia = e => { if (!e.matches) finish(); };
+      window.addEventListener('afterprint', finish);
+      // Respaldo por si el navegador no emite afterprint: el primer toque tras el diálogo.
+      window.addEventListener('pointerdown', finish);
+      media?.addEventListener?.('change', onMedia);
       window.print();
-      setIsPrintMode(false);
     }, 100);
   };
 

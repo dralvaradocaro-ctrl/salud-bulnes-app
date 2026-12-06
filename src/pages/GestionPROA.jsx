@@ -52,16 +52,18 @@ import {
   FileSpreadsheet,
   Droplets,
   Copy,
+  Eye,
   Pencil,
   Plus,
   Printer,
   RotateCw,
+  Save,
   ShieldPlus,
   Trash2,
   UserPlus,
   Users,
 } from 'lucide-react';
-import { inPlacePrintCss } from '@/components/print/PrintSheet';
+import { printProaForm } from '@/components/visita-proa/proaPrint';
 
 const moduleCardClass = 'group block h-full rounded-2xl border bg-white p-5 transition-all hover:-translate-y-0.5 hover:shadow-md';
 const CHART_COLORS = ['#0f766e', '#0284c7', '#7c3aed', '#d97706', '#dc2626', '#059669', '#4f46e5', '#be185d'];
@@ -339,16 +341,6 @@ const ISOLATION_TYPES = ['Sin aislamiento', 'Contacto', 'Gotitas', 'Aéreo', 'Co
 const COMPLEMENTARY_STUDIES = ['Radiografía de tórax', 'Radiografía de abdomen', 'TAC de cerebro', 'TAC de tórax', 'TAC de abdomen y pelvis', 'AngioTAC de tórax', 'Ecografía abdominal', 'Ecografía renal y vesical', 'Ecografía Doppler venosa', 'Ecocardiograma transtorácico', 'Endoscopía digestiva alta', 'Colonoscopía', 'Resonancia magnética', 'Punción lumbar', 'Biopsia / anatomía patológica', 'Otro'];
 const DISCHARGE_REASONS = ['Alta médica', 'Fallecimiento', 'Traslado a otro servicio', 'Traslado a otro establecimiento', 'Otro'];
 
-function printProaEvolutionPreview() {
-  const element = document.querySelector('.proa-evolution-print');
-  if (!element) return;
-  const popup = window.open('', '_blank', 'width=900,height=1000');
-  if (!popup) return;
-  const styles = [...document.querySelectorAll('link[rel="stylesheet"], style')].map(node => node.outerHTML).join('');
-  popup.document.write(`<!doctype html><html><head><title>Evolución clínica PROA</title><meta charset="utf-8">${styles}<style>body{margin:0;padding:0;font-family:Arial,sans-serif;color:#0f172a}@page{size:A4 portrait;margin:10mm}${inPlacePrintCss('.proa-evolution-print')}@media print{body{padding:0}}</style></head><body>${element.outerHTML}<script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script></body></html>`);
-  popup.document.close();
-}
-
 function latestCreatinine(form) {
   const dated = [
     ...(Array.isArray(form?.creatininas) ? form.creatininas.map((item) => ({ fecha: item.fecha, valor: item.valor })) : []),
@@ -449,6 +441,21 @@ function mergeProaEvolutionLabRows(record, currentRows = []) {
     byDate.set(fecha, merged);
   });
   return [...byDate.values()].sort((a, b) => a.fecha.localeCompare(b.fecha));
+}
+
+// Imprime (vista previa en ventana aparte, multipágina) la última evolución guardada de una cama.
+function printLatestProaEvolution(record) {
+  const form = getLatestProaForm(record);
+  if (!form) return;
+  const labs = mergeProaEvolutionLabRows(record, form.parametros_inflamatorios || form.examenes_sangre);
+  printProaForm({ ...form, parametros_inflamatorios: labs, examenes_sangre: labs }, { title: `Evolución PROA · ${latestProaEvolutionDate(record)}` });
+}
+
+function latestProaEvolutionDate(record) {
+  const latest = record?.evolutions?.[0];
+  const match = String(latest?.form?.fecha || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (match) return `${match[3]}-${match[2]}-${match[1].slice(2)}${latest?.form?.hora ? ` ${latest.form.hora}` : ''}`;
+  return formatUpdatedAt(latest?.savedAt || record?.updatedAt);
 }
 
 function formatInflammatoryRow(row) {
@@ -941,6 +948,12 @@ function GestionPROA() {
     return printServices.includes(findServiceForBed(form.cama || record.bedCode) || 'Sin servicio');
   }), [printableTableRecords, printServices]);
   const printRows = useMemo(() => buildProaPrintRows(selectedPrintRecords), [selectedPrintRecords]);
+  // Documento de la evolución que se está editando (vista previa e impresión usan el mismo).
+  const buildEvolutionPreviewForm = () => ({
+    ...preAdmission,
+    diagnostico_actual: (preAdmission.diagnosticos || []).filter(Boolean).join('\n'),
+    examenes_sangre: mergeProaEvolutionLabRows(editingEvolution?.record || recordsByBed[preAdmission.cama], preAdmission.examenes_sangre),
+  });
   const openProaPrintPreview = () => {
     setPrintServices(availablePrintServices);
     setShowPrintPreview(true);
@@ -1868,6 +1881,11 @@ function GestionPROA() {
 
                   <div className="space-y-2 rounded-lg border border-teal-200 bg-teal-50 p-3">
                     <p className="text-xs font-bold uppercase tracking-wide text-teal-900">¿Qué quieres hacer con esta cama?</p>
+                    {selectedLatest && (
+                      <Button type="button" onClick={() => printLatestProaEvolution(selectedRecord)} variant="outline" className="h-auto w-full gap-2 whitespace-normal border-teal-300 bg-white py-2 text-teal-800 hover:bg-teal-50">
+                        <Printer className="h-4 w-4 shrink-0" /> Imprimir última evolución ({latestProaEvolutionDate(selectedRecord)})
+                      </Button>
+                    )}
                     <Button type="button" onClick={() => setRecordToView(selectedRecord)} variant="outline" className="w-full gap-2 border-sky-300 bg-white text-sky-800 hover:bg-sky-50">
                       <Printer className="h-4 w-4" /> Historia de evoluciones
                     </Button>
@@ -2253,6 +2271,18 @@ function GestionPROA() {
                           >
                             <Printer className="h-3.5 w-3.5 shrink-0" /> Historia de evoluciones
                           </Button>
+                          {getLatestProaForm(record) && (
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              onClick={() => printLatestProaEvolution(record)}
+                              title="Imprimir la última evolución guardada"
+                              className="h-auto min-h-8 w-full gap-1 whitespace-normal border-teal-300 px-2 py-1.5 text-teal-800 hover:bg-teal-50"
+                            >
+                              <Printer className="h-3.5 w-3.5 shrink-0" /> Última evolución · {latestProaEvolutionDate(record)}
+                            </Button>
+                          )}
                           {!isHistoricalProaRecord(record) && (
                             <Button type="button" variant="outline" size="sm" onClick={() => openDischargeDialog(record)} className="h-8 w-full px-2 text-slate-700">
                               Egresar
@@ -2395,15 +2425,27 @@ function GestionPROA() {
           onInteractOutside={(event) => event.preventDefault()}
         >
           <DialogHeader>
-            <div className="flex flex-wrap items-center justify-between gap-3 pr-8">
+            <div className="sticky -top-4 z-20 -mx-4 -mt-4 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white/95 px-4 py-3 pr-12 backdrop-blur sm:-top-6 sm:-mx-6 sm:-mt-6 sm:px-6 sm:pr-12">
               <DialogTitle className="flex items-center gap-2">
                 <UserPlus className="h-5 w-5 text-teal-700" />
                 {editingEvolution ? 'Editar evolución PROA guardada' : 'Evolución PROA · ingreso y seguimiento'}
               </DialogTitle>
-              <Button type="button" variant="outline" onClick={() => setShowEvolutionPreview((current) => !current)} className="gap-2 border-teal-300 bg-teal-50 text-teal-800 hover:bg-teal-100">
-                <Printer className="h-4 w-4" />
-                {showEvolutionPreview ? 'Ocultar vista previa' : 'Vista previa'}
-              </Button>
+              <div className="flex flex-wrap items-center gap-2">
+                <Button type="button" variant="outline" size="sm" onClick={() => setShowEvolutionPreview((current) => !current)} className="gap-1.5 border-teal-300 bg-teal-50 text-teal-800 hover:bg-teal-100">
+                  <Eye className="h-4 w-4" />
+                  {showEvolutionPreview ? 'Ocultar vista previa' : 'Vista previa'}
+                </Button>
+                <Button type="button" variant="outline" size="sm" onClick={() => printProaForm(buildEvolutionPreviewForm(), { title: 'Evolución clínica PROA' })} className="gap-1.5">
+                  <Printer className="h-4 w-4" /> Imprimir / PDF
+                </Button>
+                <Button type="button" variant="outline" size="sm" onClick={() => savePreAdmission({ keepOpen: true, previewAfter: true })} disabled={savingPreAdmission} className="gap-1.5 border-teal-300 bg-teal-50 text-teal-800 hover:bg-teal-100">
+                  <Save className="h-4 w-4" /> Guardar y vista previa
+                </Button>
+                <Button type="button" size="sm" onClick={() => savePreAdmission()} disabled={savingPreAdmission} className="gap-1.5 bg-teal-600 hover:bg-teal-700">
+                  <Save className="h-4 w-4" />
+                  {savingPreAdmission ? 'Guardando…' : editingEvolution ? 'Guardar cambios' : 'Guardar evolución'}
+                </Button>
+              </div>
             </div>
           </DialogHeader>
           <div className="grid gap-x-4 gap-y-3 md:grid-cols-12">
@@ -2713,17 +2755,16 @@ function GestionPROA() {
               <datalist id="proa-pre-pathogens">{PATOGENOS.map((pathogen) => <option key={pathogen} value={pathogen} />)}</datalist>
             </div>
           </div>
-          {showEvolutionPreview && <div className="proa-evolution-print mx-auto w-full max-w-[210mm] overflow-hidden rounded-xl border border-slate-300 bg-white shadow-sm"><ProaEvolutionDocument form={{ ...preAdmission, diagnostico_actual: (preAdmission.diagnosticos || []).filter(Boolean).join('\n'), examenes_sangre: mergeProaEvolutionLabRows(editingEvolution?.record || recordsByBed[preAdmission.cama], preAdmission.examenes_sangre) }} /></div>}
+          {showEvolutionPreview && <div className="proa-evolution-print mx-auto w-full max-w-[210mm] overflow-hidden rounded-xl border border-slate-300 bg-white shadow-sm"><ProaEvolutionDocument form={buildEvolutionPreviewForm()} /></div>}
           {preAdmissionError && <p className="text-sm font-medium text-red-600">{preAdmissionError}</p>}
           <div className="flex justify-end gap-2">
             <Button type="button" variant="outline" onClick={() => { setShowPreAdmission(false); setEditingEvolution(null); }}>Cancelar</Button>
-            {showEvolutionPreview && <Button type="button" variant="outline" onClick={printProaEvolutionPreview}><Printer className="mr-1 h-4 w-4" />Imprimir / PDF</Button>}
-            <Button type="button" variant="outline" onClick={() => savePreAdmission({ keepOpen: true, previewAfter: true })} disabled={savingPreAdmission} className="border-teal-300 bg-teal-50 text-teal-800 hover:bg-teal-100">Guardar y vista previa</Button>
-            <Button type="button" onClick={() => savePreAdmission()} disabled={savingPreAdmission} className="bg-teal-600 hover:bg-teal-700">
+            <Button type="button" variant="outline" onClick={() => printProaForm(buildEvolutionPreviewForm(), { title: 'Evolución clínica PROA' })}><Printer className="mr-1 h-4 w-4" />Imprimir / PDF</Button>
+            <Button type="button" variant="outline" onClick={() => savePreAdmission({ keepOpen: true, previewAfter: true })} disabled={savingPreAdmission} className="border-teal-300 bg-teal-50 text-teal-800 hover:bg-teal-100"><Save className="mr-1 h-4 w-4" />Guardar y vista previa</Button>
+            <Button type="button" onClick={() => savePreAdmission()} disabled={savingPreAdmission} className="bg-teal-600 hover:bg-teal-700"><Save className="mr-1 h-4 w-4" />
               {savingPreAdmission ? 'Guardando…' : editingEvolution ? 'Guardar cambios' : 'Guardar evolución PROA'}
             </Button>
           </div>
-          <style>{`@media print{.proa-evolution-print{position:absolute!important;inset:0!important;width:100%!important;border:0!important;box-shadow:none!important}}`}</style>
         </DialogContent>
       </Dialog>
 

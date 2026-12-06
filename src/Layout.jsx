@@ -33,6 +33,21 @@ function useTyping() {
   return typing;
 }
 
+// Con un modal abierto (p. ej. un editor) la barra inferior se esconde para no tapar
+// sus botones ni el texto del final del formulario.
+const OPEN_MODAL = '[role="dialog"][data-state="open"],[role="alertdialog"][data-state="open"]';
+function useModalOpen() {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const update = () => setOpen(Boolean(document.querySelector(OPEN_MODAL)));
+    const observer = new MutationObserver(update);
+    observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-state'] });
+    update();
+    return () => observer.disconnect();
+  }, []);
+  return open;
+}
+
 export default function Layout({ children, currentPageName }) {
   const location = useLocation();
   const [lastTopicUrl, setLastTopicUrl] = useState(
@@ -49,6 +64,8 @@ export default function Layout({ children, currentPageName }) {
 
   const isOnTopicPage = TOPIC_PAGES.includes(currentPageName);
   const typing = useTyping();
+  const modalOpen = useModalOpen();
+  const hideNav = typing || modalOpen;
 
   const navItems = [
     { name: 'Inicio', page: 'Home', icon: Home, to: createPageUrl('Home') },
@@ -72,9 +89,9 @@ export default function Layout({ children, currentPageName }) {
       <PacienteGeneralButton />
       <nav
         aria-label="Navegación principal"
-        aria-hidden={typing || undefined}
-        inert={typing ? '' : undefined}
-        className={`fixed bottom-5 left-1/2 z-[60] hidden -translate-x-1/2 items-center gap-1 rounded-full border border-white/45 bg-white/60 p-1.5 shadow-[0_18px_45px_rgba(15,23,42,0.16)] backdrop-blur-2xl transition-[transform,opacity] duration-200 ease-out supports-[backdrop-filter]:bg-white/45 motion-reduce:transition-none md:flex print:hidden ${typing ? 'pointer-events-none translate-y-[calc(100%+1.5rem)] opacity-0' : ''}`}
+        aria-hidden={hideNav || undefined}
+        inert={hideNav ? '' : undefined}
+        className={`fixed bottom-5 left-1/2 z-[60] hidden -translate-x-1/2 items-center gap-1 rounded-full border border-white/45 bg-white/60 p-1.5 shadow-[0_18px_45px_rgba(15,23,42,0.16)] backdrop-blur-2xl transition-[transform,opacity] duration-200 ease-out supports-[backdrop-filter]:bg-white/45 motion-reduce:transition-none md:flex print:hidden ${hideNav ? 'pointer-events-none translate-y-[calc(100%+1.5rem)] opacity-0' : ''}`}
       >
         {navItems.map((item) => {
           const isActive = item.active ?? currentPageName === item.page;
@@ -99,7 +116,7 @@ export default function Layout({ children, currentPageName }) {
       </nav>
 
       {/* Mobile bottom navigation */}
-      <nav aria-hidden={typing || undefined} inert={typing ? '' : undefined} className={`mobile-bottom-nav md:hidden print:hidden fixed bottom-0 left-0 right-0 bg-white/95 border-t border-slate-200 z-50 px-2 backdrop-blur-xl transition-transform duration-200 ease-out motion-reduce:transition-none ${typing ? 'pointer-events-none translate-y-full' : ''}`}>
+      <nav aria-hidden={hideNav || undefined} inert={hideNav ? '' : undefined} className={`mobile-bottom-nav md:hidden print:hidden fixed bottom-0 left-0 right-0 bg-white/95 border-t border-slate-200 z-50 px-2 backdrop-blur-xl transition-transform duration-200 ease-out motion-reduce:transition-none ${hideNav ? 'pointer-events-none translate-y-full' : ''}`}>
         <div className="flex justify-around gap-1">
           {navItems.map((item) => {
             const isActive = item.active ?? currentPageName === item.page;
