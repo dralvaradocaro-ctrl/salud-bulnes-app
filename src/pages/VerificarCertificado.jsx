@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { fechaLarga, getInstitucion } from '@/lib/certificadoPdf';
 import { decodePayload, leerRegistro } from '@/lib/certificadoCodigo';
 import { buscarCertificadoRemoto } from '@/lib/certificadosStore';
+import { CERTIFICADO_VERIFICACION } from '@/lib/featureFlags';
 
 const desdePayload = (p) => ({
   code: p.c,
@@ -31,8 +32,8 @@ const buscarEnRegistroLocal = (code) => {
   }
 };
 
-// Verificador desactivado de momento (ver VERIFICACION_HABILITADA en CertificadoMedico).
-const VERIFICADOR_HABILITADO = false;
+// Interruptor en src/lib/featureFlags.js.
+const VERIFICADOR_HABILITADO = CERTIFICADO_VERIFICACION;
 
 export default function VerificarCertificado() {
   if (!VERIFICADOR_HABILITADO) {

@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Activity, Construction, LockKeyhole, Syringe } from 'lucide-react';
 import { AuthProvider, useAuth } from '@/medispense/contexts/AuthContext';
 import { conAccesoMedispense } from '@/components/MedispenseAccess';
+import { SITIO_RESTRINGIDO } from '@/lib/featureFlags';
 
 // Páginas abiertas sin credenciales. Con sesión MediSpense (la misma de PROA)
 // el acceso es libre a toda la app.
@@ -14,6 +15,8 @@ export function SiteAccessProvider({ children }) {
 
 export function useSiteAccess() {
   const { user, loading } = useAuth();
+  // Con el interruptor apagado (src/lib/featureFlags.js) todo queda abierto como antes.
+  if (!SITIO_RESTRINGIDO) return { authorized: true, loading: false };
   return { authorized: Boolean(user), loading };
 }
 

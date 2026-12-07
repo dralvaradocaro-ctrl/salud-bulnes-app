@@ -16,9 +16,11 @@ import {
 import { generarCodigo, encodePayload, registrarCertificado } from '@/lib/certificadoCodigo';
 import { guardarCertificadoRemoto } from '@/lib/certificadosStore';
 
-// QR y verificador desactivados de momento: el PDF sale sin bloque de verificación
-// y no se registra el certificado (ni en este equipo ni en la base de datos).
-const VERIFICACION_HABILITADA = false;
+import { CERTIFICADO_VERIFICACION } from '@/lib/featureFlags';
+
+// Interruptor en src/lib/featureFlags.js: apagado, el PDF sale sin bloque de
+// verificación y no se registra el certificado (ni en el equipo ni en la base).
+const VERIFICACION_HABILITADA = CERTIFICADO_VERIFICACION;
 import { toast } from 'sonner';
 import { DatosMedico, DatosPaciente } from '@/components/documentos/DatosDocumento';
 import EditorCertificado, { VistaTextoCertificado } from '@/components/documentos/EditorCertificado';
