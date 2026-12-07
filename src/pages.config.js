@@ -74,6 +74,7 @@ const Templates = lazy(() => import('./pages/Templates'));
 const ToolsManager = lazy(() => import('./pages/ToolsManager'));
 const TopicDetail = lazy(() => import('./pages/TopicDetail'));
 const ProtocoloInsulina = lazy(() => import('./pages/ProtocoloInsulina'));
+const NRS2002 = lazy(() => import('./pages/NRS2002'));
 const FormularioGES = lazy(() => import('./pages/FormularioGES'));
 const SolicitudExamenes = lazy(() => import('./pages/SolicitudExamenes'));
 const InformeBiomedico = lazy(() => import('./pages/InformeBiomedico'));
@@ -121,6 +122,7 @@ export const PAGES = {
     "ToolsManager": ToolsManager,
     "TopicDetail": TopicDetail,
     "ProtocoloInsulina": ProtocoloInsulina,
+    "NRS2002": NRS2002,
     "FormularioGES": FormularioGES,
     "SolicitudExamenes": SolicitudExamenes,
     "InformeBiomedico": InformeBiomedico,

@@ -13,6 +13,7 @@ import WelcomeLogin from '@/pages/WelcomeLogin';
 import { isLoggedIn } from '@/lib/hospitalAuth';
 import { Component, Suspense, useState } from 'react';
 import { isPageLoadError } from '@/lib/loadPage';
+import { EnDesarrollo, Ingresar, PUBLIC_PAGES, SiteAccessProvider, useSiteAccess } from '@/components/SiteAccessGate';
 
 const { Pages, Layout, mainPage } = pagesConfig;
 const mainPageKey = mainPage ?? Object.keys(Pages)[0];
@@ -82,9 +83,15 @@ const PageLoading = () => (
 
 const AuthenticatedApp = () => {
   const { isLoadingAuth, isLoadingPublicSettings, authError, navigateToLogin } = useAuth();
+  // Sin credencial (sesión MediSpense/PROA) solo quedan abiertas PUBLIC_PAGES;
+  // el resto muestra "En desarrollo".
+  const { authorized, loading: loadingAccess } = useSiteAccess();
+  const pageElement = (name, Page) => authorized
+    ? <LayoutWrapper currentPageName={name}><Page /></LayoutWrapper>
+    : PUBLIC_PAGES.has(name) ? <Page /> : <EnDesarrollo />;
 
   // Show loading spinner while checking app public settings or auth
-  if (isLoadingPublicSettings || isLoadingAuth) {
+  if (isLoadingPublicSettings || isLoadingAuth || loadingAccess) {
     return (
       <div className="fixed inset-0 flex items-center justify-center">
         <div className="w-8 h-8 border-4 border-slate-200 border-t-slate-800 rounded-full animate-spin"></div>
@@ -108,11 +115,8 @@ const AuthenticatedApp = () => {
   return (
     <Suspense fallback={<PageLoading />}>
     <Routes>
-      <Route path="/" element={
-        <LayoutWrapper currentPageName={mainPageKey}>
-          <MainPage />
-        </LayoutWrapper>
-      } />
+      <Route path="/" element={pageElement(mainPageKey, MainPage)} />
+      <Route path="/Ingresar" element={<Ingresar />} />
       {Object.entries(Pages).map(([path, Page]) => {
         // PrescripcionInteligente monta una sub-app con sus propias rutas
         // anidadas (medispense), por lo que necesita wildcard
@@ -121,15 +125,11 @@ const AuthenticatedApp = () => {
           <Route
             key={path}
             path={routePath}
-            element={
-              <LayoutWrapper currentPageName={path}>
-                <Page />
-              </LayoutWrapper>
-            }
+            element={pageElement(path, Page)}
           />
         );
       })}
-      <Route path="*" element={<PageNotFound />} />
+      <Route path="*" element={authorized ? <PageNotFound /> : <EnDesarrollo />} />
     </Routes>
     </Suspense>
   );
@@ -158,7 +158,9 @@ function App() {
           <NavigationTracker />
           <LoginGate>
             <AppErrorBoundary>
-              <AuthenticatedApp />
+              <SiteAccessProvider>
+                <AuthenticatedApp />
+              </SiteAccessProvider>
             </AppErrorBoundary>
           </LoginGate>
         </Router>

@@ -15,6 +15,10 @@ import {
 } from '@/lib/certificadoPdf';
 import { generarCodigo, encodePayload, registrarCertificado } from '@/lib/certificadoCodigo';
 import { guardarCertificadoRemoto } from '@/lib/certificadosStore';
+
+// QR y verificador desactivados de momento: el PDF sale sin bloque de verificación
+// y no se registra el certificado (ni en este equipo ni en la base de datos).
+const VERIFICACION_HABILITADA = false;
 import { toast } from 'sonner';
 import { DatosMedico, DatosPaciente } from '@/components/documentos/DatosDocumento';
 import EditorCertificado, { VistaTextoCertificado } from '@/components/documentos/EditorCertificado';
@@ -121,7 +125,8 @@ function CertificadoMedico() {
       medicoDatos: medico,
       verifyUrl,
       verifyBaseUrl: `${window.location.origin}/VerificarCertificado`,
-      qrDataUrl,
+      qrDataUrl: VERIFICACION_HABILITADA ? qrDataUrl : '',
+      sinVerificacion: !VERIFICACION_HABILITADA,
       incluirFirmaElectronica,
       emitidoEn,
     });
@@ -138,6 +143,10 @@ function CertificadoMedico() {
         return; // la previsualización no emite: no registra nada
       }
       doc.save(`Certificado_${slug(paciente)}_${code}.pdf`);
+      if (!VERIFICACION_HABILITADA) {
+        toast.success('Certificado emitido.');
+        return;
+      }
 
       const emitido = {
         code,
@@ -270,7 +279,7 @@ function CertificadoMedico() {
             <div className="pt-6 text-center">{incluirFirmaElectronica && firmaDisponible && centro.firma ? <img src={centro.firma} alt="Firma y timbre" className="mx-auto h-24 object-contain" /> : <div className="h-16" />}<p className="border-t pt-2 text-sm font-semibold">{medico.nombre}</p><p className="text-xs">{medico.titulo} · RUT {medico.rut}</p></div>
           </section>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          {VERIFICACION_HABILITADA && <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-slate-900">
               <ShieldCheck className="h-4 w-4 text-emerald-600" /> Verificación
             </div>
@@ -285,7 +294,7 @@ function CertificadoMedico() {
                 </p>
               </div>
             </div>
-          </div>
+          </div>}
         </aside>
       </main>
     </div>

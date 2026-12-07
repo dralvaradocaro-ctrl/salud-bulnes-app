@@ -31,7 +31,25 @@ const buscarEnRegistroLocal = (code) => {
   }
 };
 
+// Verificador desactivado de momento (ver VERIFICACION_HABILITADA en CertificadoMedico).
+const VERIFICADOR_HABILITADO = false;
+
 export default function VerificarCertificado() {
+  if (!VERIFICADOR_HABILITADO) {
+    return (
+      <div className="flex min-h-[60vh] items-center justify-center p-6">
+        <div className="max-w-md rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-sm">
+          <ShieldAlert className="mx-auto mb-3 h-8 w-8 text-slate-400" />
+          <h1 className="text-lg font-semibold text-slate-900">Verificación de certificados desactivada</h1>
+          <p className="mt-2 text-sm text-slate-600">La verificación en línea no está disponible por el momento.</p>
+        </div>
+      </div>
+    );
+  }
+  return <VerificadorCertificado />;
+}
+
+function VerificadorCertificado() {
   const location = useLocation();
   const navigate = useNavigate();
   const [entrada, setEntrada] = useState('');

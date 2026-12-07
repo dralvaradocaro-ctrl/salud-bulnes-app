@@ -260,6 +260,8 @@ export async function buildCertificadoPdf(cert) {
   }
 
   // ── Bloque de verificación: QR + URL + código ────────────────────────
+  // Desactivable (cert.sinVerificacion): entonces el pie queda sin QR ni código.
+  if (!cert.sinVerificacion) {
   doc.setDrawColor(200, 208, 218);
   doc.setLineWidth(0.7);
   doc.line(M, QR_TOP - 14, W - M, QR_TOP - 14);
@@ -294,6 +296,7 @@ export async function buildCertificadoPdf(cert) {
     QR_TOP + 60,
   );
   doc.setTextColor(15, 23, 42);
+  }
 
   // Pie persistente: se dibuja al final, una vez conocido el total de hojas,
   // y por eso aparece incluso si el cuerpo del certificado crece a 2+ páginas.
