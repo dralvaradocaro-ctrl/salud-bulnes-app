@@ -1,13 +1,13 @@
 import { useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Activity, Construction, LockKeyhole, Syringe } from 'lucide-react';
+import { Activity, Construction, Home, LockKeyhole, Syringe } from 'lucide-react';
 import { AuthProvider, useAuth } from '@/medispense/contexts/AuthContext';
 import { conAccesoMedispense } from '@/components/MedispenseAccess';
 import { SITIO_RESTRINGIDO } from '@/lib/featureFlags';
 
 // Páginas abiertas sin credenciales. Con sesión MediSpense (la misma de PROA)
 // el acceso es libre a toda la app.
-export const PUBLIC_PAGES = new Set(['ProtocoloInsulina', 'NRS2002', 'Ingresar']);
+export const PUBLIC_PAGES = new Set(['ProtocoloInsulina', 'NRS2002', 'FormulariosHODOM', 'Ingresar']);
 
 export function SiteAccessProvider({ children }) {
   return <AuthProvider>{children}</AuthProvider>;
@@ -23,6 +23,7 @@ export function useSiteAccess() {
 const SHORTCUTS = [
   { to: '/ProtocoloInsulina', title: 'Protocolo de insulina', detail: 'Hospitalizados', icon: Syringe },
   { to: '/NRS2002', title: 'NRS-2002', detail: 'Tamizaje nutricional', icon: Activity },
+  { to: '/FormulariosHODOM', title: 'Formularios HODOM', detail: 'Derivación y consentimiento', icon: Home },
 ];
 
 export function EnDesarrollo() {
@@ -43,7 +44,7 @@ export function EnDesarrollo() {
           <p className="mx-auto max-w-2xl text-lg text-slate-600">
             Estamos trabajando en la plataforma. Por ahora están disponibles:
           </p>
-          <div className="mt-10 grid w-full max-w-2xl gap-4 sm:grid-cols-2">
+          <div className="mt-10 grid w-full max-w-4xl gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {SHORTCUTS.map(({ to, title, detail, icon: Icon }) => (
               <Link key={to} to={to} className="group flex items-center gap-4 rounded-2xl border border-slate-100 bg-white p-5 text-left shadow-sm transition-all hover:border-blue-200 hover:shadow-md">
                 <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-blue-100 text-blue-700 transition-colors group-hover:bg-blue-600 group-hover:text-white"><Icon className="h-6 w-6" /></span>

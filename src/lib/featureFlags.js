@@ -21,3 +21,9 @@ export const IA_SOLO_BUSCADOR = true;
 //         protocolo (sigue en la base para tarjetas y buscador).
 // true  → se vuelve a mostrar como antes.
 export const DESCRIPCION_BAJO_TITULO = false;
+
+// false → en los formularios HODOM se oculta el botón "Agregar HODOM", que
+//         agrega al paciente al registro de hospitalizados (y puede egresarlo
+//         de su cama). Los formularios se siguen llenando, descargando e imprimiendo.
+// true  → botón visible como antes.
+export const HODOM_AGREGAR_REGISTRO = false;
