@@ -1,3 +1,4 @@
+import { PACIENTE_SOLO_UBICACION } from '@/lib/featureFlags';
 import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
@@ -1118,7 +1119,7 @@ export default function NRS2002Calculator({ onApplyResult }) {
     <HospitalLocationIndexDialog
       open={Boolean(registryPrompt)}
       title="Guardar tamizaje NRS-2002"
-      description="Indica la cama y el paciente al que corresponde este resultado."
+      description={PACIENTE_SOLO_UBICACION ? "Indica la sala y la cama a la que corresponde este resultado." : "Indica la cama y el paciente al que corresponde este resultado."}
       onClose={() => setRegistryPrompt(null)}
       onSave={(location) => savePendingClinicalResult({ ...location, tipo: 'nrs2002', payload: nrsEvaluation(registryPrompt?.result, registryPrompt?.inputs) })}
       onCompleted={(context) => {

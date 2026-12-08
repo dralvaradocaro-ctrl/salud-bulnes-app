@@ -4,7 +4,8 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { PatientData } from '@/types/protocol';
 import { cn } from '@/lib/utils';
-import PatientLocationFields, { isPatientLocationComplete } from '@/components/hospitalizados/PatientLocationFields';
+import { PACIENTE_SOLO_UBICACION } from '@/lib/featureFlags';
+import PatientLocationFields, { describePatientLocation, isPatientLocationComplete } from '@/components/hospitalizados/PatientLocationFields';
 
 export interface PatientIdentity {
   service: string;
@@ -35,42 +36,43 @@ export function DemographicStep({ data, onUpdate, onNext, identity, onIdentityCh
     }
   }, [data.peso, altura]);
 
+  // La ubicación se pliega sola al elegir la cama y queda resumida en una línea.
+  const locationComplete = Boolean(identity && isPatientLocationComplete(identity));
+  const [locationOpen, setLocationOpen] = useState(!locationComplete);
+  useEffect(() => { if (locationComplete) setLocationOpen(false); }, [locationComplete]);
+  const place = identity && locationComplete ? describePatientLocation(identity, locations) : null;
+
   return (
-    <div className="space-y-6">
-      <div>
-        <h2 className="text-2xl font-bold text-foreground mb-2">Datos Demográficos</h2>
-        <p className="text-muted-foreground">Ingrese los datos básicos del paciente</p>
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+        <h2 className="text-xl font-bold text-foreground">Datos Demográficos</h2>
+        <p className="text-sm text-muted-foreground">Si no tiene peso o talla exactos, use una estimación.</p>
       </div>
 
       {identity && onIdentityChange && (
         // Opcional: si se completa aquí, "Guardar e imprimir" guarda directo en la cama sin volver a preguntar.
-        <details open className="group rounded-lg border border-slate-200 bg-slate-50/60 px-4 py-3">
+        <details open={locationOpen} onToggle={(e) => setLocationOpen((e.currentTarget as HTMLDetailsElement).open)} className="group rounded-lg border border-slate-200 bg-slate-50/60 px-4 py-2.5">
           <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-xs font-semibold text-slate-500">
-            <span>
-              Identificación del paciente
-              <span className="ml-1 font-normal text-slate-400">· opcional, para guardar en la cama e imprimir</span>
+            <span className="min-w-0 truncate">
+              <span className={place && !locationOpen ? 'hidden sm:inline' : ''}>{PACIENTE_SOLO_UBICACION ? 'Ubicación del paciente' : 'Identificación del paciente'}</span>
+              {place && !locationOpen
+                ? <span className="font-bold text-slate-900 sm:ml-2">{[place.servicio, place.cama].filter(Boolean).join(' · ')}</span>
+                : <span className="ml-1 font-normal text-slate-400">· opcional, para guardar en la cama e imprimir</span>}
             </span>
-            <span className="flex items-center gap-2">
-              {isPatientLocationComplete(identity) && <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-700">Completa</span>}
+            <span className="flex flex-none items-center gap-2">
+              {locationComplete && <span className="hidden rounded-full sm:inline bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-700">Completa</span>}
+              {locationComplete && !locationOpen && <span className="text-[11px] font-semibold text-blue-700">Cambiar</span>}
               <span className="text-slate-400 transition-transform group-open:rotate-180" aria-hidden="true">▾</span>
             </span>
           </summary>
-          <div className="mt-3">
+          <div className="mt-2.5">
             <PatientLocationFields compact value={identity} onChange={onIdentityChange} locations={locations} loading={loadingLocations} />
           </div>
         </details>
       )}
 
-      <div className="bg-primary/10 border border-primary/20 rounded-lg p-4">
-        <p className="text-sm text-foreground">
-          <span className="font-semibold">💡 Nota importante:</span> Complete los campos con la información que dispone. 
-          Si no cuenta con datos exactos de peso o talla, realice una estimación para entregar un resultado 
-          aproximado al estado del paciente.
-        </p>
-      </div>
-
-      <div className="grid gap-6 sm:grid-cols-2">
-        <div className="space-y-2">
+      <div className="grid grid-cols-2 gap-x-3 gap-y-4 sm:gap-x-4 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.5fr)_minmax(0,0.8fr)_minmax(0,0.8fr)_minmax(0,1fr)]">
+        <div className="space-y-1.5">
           <Label htmlFor="edad">Edad (años)</Label>
           <Input
             id="edad"
@@ -83,9 +85,9 @@ export function DemographicStep({ data, onUpdate, onNext, identity, onIdentityCh
           />
         </div>
 
-        <div className="space-y-2">
+        <div className="order-last col-span-2 space-y-1.5 sm:order-none sm:col-span-1">
           <Label>Sexo</Label>
-          <div className="flex gap-4">
+          <div className="flex gap-2">
             <Button
               type="button"
               variant={data.sexo === 'masculino' ? 'default' : 'outline'}
@@ -111,7 +113,7 @@ export function DemographicStep({ data, onUpdate, onNext, identity, onIdentityCh
           </div>
         </div>
 
-        <div className="space-y-2">
+        <div className="space-y-1.5">
           <Label htmlFor="peso">Peso (kg)</Label>
           <Input
             id="peso"
@@ -124,7 +126,7 @@ export function DemographicStep({ data, onUpdate, onNext, identity, onIdentityCh
           />
         </div>
 
-        <div className="space-y-2">
+        <div className="space-y-1.5">
           <Label htmlFor="altura">Talla (metros)</Label>
           <Input
             id="altura"
@@ -136,19 +138,16 @@ export function DemographicStep({ data, onUpdate, onNext, identity, onIdentityCh
             max="3"
             step="0.01"
           />
-          <p className="text-xs text-muted-foreground">
-            El IMC se calculará automáticamente
-          </p>
         </div>
 
-        <div className="space-y-2">
-          <Label htmlFor="imc">IMC (Índice de Masa Corporal)</Label>
+        <div className="space-y-1.5">
+          <Label htmlFor="imc">IMC <span className="font-normal text-muted-foreground">(automático)</span></Label>
           <Input
             id="imc"
             type="number"
             value={data.imc || ''}
             onChange={(e) => onUpdate('imc', parseFloat(e.target.value) || 0)}
-            placeholder="Calculado automáticamente"
+            placeholder="Peso y talla"
             min="0"
             step="0.1"
             className="bg-muted"
@@ -166,7 +165,7 @@ export function DemographicStep({ data, onUpdate, onNext, identity, onIdentityCh
         </div>
       </div>
 
-      <div className="flex justify-end pt-4">
+      <div className="flex justify-end pt-1">
         <Button onClick={onNext} size="lg">
           Siguiente
         </Button>

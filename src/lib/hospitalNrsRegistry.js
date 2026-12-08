@@ -1,3 +1,4 @@
+import { PACIENTE_SOLO_UBICACION } from '@/lib/featureFlags';
 import { ALL_BEDS, BED_CATALOG } from '@/components/agenda-diaria/bedCatalog';
 import { archiveProaRecord, fetchProaRecords, getLatestProaForm, isHistoricalProaRecord, saveProaRecord } from '@/lib/proaRegistry';
 
@@ -64,7 +65,9 @@ export function buildInsulinEntry(result) {
 export async function savePendingClinicalResult({ service, bedCode, patientName, patientRut, tipo, payload }) {
   const meta = PENDING_RESULT_TYPES[tipo];
   if (!bedCode) throw new Error('Selecciona el servicio y la cama para guardar el resultado.');
-  if (!String(patientName || '').trim() || !String(patientRut || '').trim()) throw new Error('Anota el nombre y el RUT del paciente para guardar el resultado.');
+  // Con PACIENTE_SOLO_UBICACION el resultado se guarda solo con sala y cama: sin nombre ni RUT.
+  if (PACIENTE_SOLO_UBICACION) { patientName = ''; patientRut = ''; }
+  else if (!String(patientName || '').trim() || !String(patientRut || '').trim()) throw new Error('Anota el nombre y el RUT del paciente para guardar el resultado.');
   if (!meta || !payload) throw new Error('No hay un resultado que guardar.');
 
   const savedAt = new Date().toISOString();

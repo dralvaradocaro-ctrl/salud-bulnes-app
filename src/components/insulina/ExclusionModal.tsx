@@ -57,7 +57,7 @@ export const ExclusionModal = ({ open, onContinue }: ExclusionModalProps) => {
   return (
     <Dialog open={open} onOpenChange={() => {}}>
       <DialogContent
-        className="sm:max-w-xl max-h-[90vh] overflow-y-auto [&>button]:hidden theme-blue"
+        className="sm:max-w-4xl max-h-[92vh] gap-3 overflow-y-auto [&>button]:hidden theme-blue"
         onPointerDownOutside={(e) => e.preventDefault()}
         onEscapeKeyDown={(e) => e.preventDefault()}
       >
@@ -73,11 +73,11 @@ export const ExclusionModal = ({ open, onContinue }: ExclusionModalProps) => {
               </DialogDescription>
             </DialogHeader>
 
-            <div className="space-y-3 py-2">
+            <div className="grid gap-2 py-1 sm:grid-cols-2">
               {INCLUSION_CRITERIA.map((criterion, i) => (
                 <div
                   key={i}
-                  className="flex items-center justify-between gap-3 p-3 rounded-lg border border-border"
+                  className="flex items-center justify-between gap-3 px-3 py-2.5 rounded-lg border border-border"
                 >
                   <span className="text-sm leading-snug flex-1">{criterion}</span>
                   <div className="flex items-center gap-2 shrink-0">
@@ -128,11 +128,11 @@ export const ExclusionModal = ({ open, onContinue }: ExclusionModalProps) => {
               </DialogDescription>
             </DialogHeader>
 
-            <div className="space-y-3 py-2">
+            <div className="grid gap-2 py-1 sm:grid-cols-2">
               {EXCLUSION_CRITERIA.map((criterion, i) => (
                 <label
                   key={i}
-                  className="flex items-start gap-3 p-3 rounded-lg border border-border hover:bg-muted/50 transition-colors cursor-pointer"
+                  className="flex items-start gap-3 px-3 py-2 sm:py-2.5 rounded-lg border border-border hover:bg-muted/50 transition-colors cursor-pointer"
                 >
                   <Checkbox
                     checked={checked[i]}
@@ -143,7 +143,7 @@ export const ExclusionModal = ({ open, onContinue }: ExclusionModalProps) => {
                     }}
                     className="mt-0.5"
                   />
-                  <span className="text-sm leading-snug">{criterion}</span>
+                  <span className="text-[13px] leading-snug sm:text-sm">{criterion}</span>
                 </label>
               ))}
             </div>
@@ -157,18 +157,17 @@ export const ExclusionModal = ({ open, onContinue }: ExclusionModalProps) => {
               </Alert>
             )}
 
-            <div className="flex items-center gap-2 pt-1">
-              <Checkbox
-                id="skip-session"
-                checked={skipSession}
-                onCheckedChange={(v) => setSkipSession(v === true)}
-              />
-              <Label htmlFor="skip-session" className="text-xs text-muted-foreground cursor-pointer">
-                No volver a mostrar durante esta sesión
-              </Label>
-            </div>
-
-            <DialogFooter className="flex-col sm:flex-row gap-2">
+            <DialogFooter className="sticky bottom-0 -mx-6 -mb-6 flex-col gap-2 border-t border-border bg-background px-6 py-3 sm:static sm:m-0 sm:flex-row sm:items-center sm:border-0 sm:p-0">
+              <div className="flex items-center gap-2 sm:mr-auto">
+                <Checkbox
+                  id="skip-session"
+                  checked={skipSession}
+                  onCheckedChange={(v) => setSkipSession(v === true)}
+                />
+                <Label htmlFor="skip-session" className="text-xs text-muted-foreground cursor-pointer">
+                  No volver a mostrar durante esta sesión
+                </Label>
+              </div>
               <Button variant="outline" onClick={() => setStep('inclusion')}>
                 Volver a inclusión
               </Button>

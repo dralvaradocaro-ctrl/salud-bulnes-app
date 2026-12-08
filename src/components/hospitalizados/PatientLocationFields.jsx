@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { loadNrsHospitalLocations } from '@/lib/hospitalNrsRegistry';
+import { PACIENTE_SOLO_UBICACION } from '@/lib/featureFlags';
 
 // Formato RUT chileno: 12345678K → 12.345.678-K.
 export function formatRut(raw) {
@@ -15,14 +16,14 @@ export const EMPTY_PATIENT_LOCATION = { service: '', sala: '', bedCode: '', name
 // Una sala es la combinación servicio + sala física; los servicios sin salas usan el nombre del servicio.
 const salaKey = location => `${location.service}|${location.unitLabel || ''}`;
 
-export const isPatientLocationComplete = value => Boolean(value?.bedCode && value?.name?.trim() && value?.rut?.trim());
+export const isPatientLocationComplete = value => Boolean(value?.bedCode && (PACIENTE_SOLO_UBICACION || (value?.name?.trim() && value?.rut?.trim())));
 
 // Etiquetas legibles para imprimir y para confirmar dónde quedó guardado.
 export function describePatientLocation(value, locations) {
   const location = locations.find(item => item.code === value?.bedCode);
   return {
-    name: value?.name?.trim() || '',
-    rut: value?.rut?.trim() || '',
+    name: PACIENTE_SOLO_UBICACION ? '' : value?.name?.trim() || '',
+    rut: PACIENTE_SOLO_UBICACION ? '' : value?.rut?.trim() || '',
     servicio: location?.serviceLabel || value?.service || '',
     cama: [location?.unitLabel, location?.bedLabel].filter(Boolean).join(' · ') || value?.bedCode || '',
   };
@@ -71,7 +72,8 @@ export default function PatientLocationFields({ value, onChange, locations, load
   const selectSala = key => set({ sala: key, service: key.split('|')[0] || '', bedCode: '' });
 
   return (
-    <div className={`grid gap-3 ${compact ? 'sm:grid-cols-4' : 'sm:grid-cols-2'}`}>
+    <div className={`grid gap-3 ${compact && !PACIENTE_SOLO_UBICACION ? 'sm:grid-cols-4' : 'sm:grid-cols-2'}`}>
+      {!PACIENTE_SOLO_UBICACION && (<>
       <label className="block">
         <span className={label}>Nombre</span>
         <input value={current.name} onChange={event => set({ name: event.target.value })} disabled={disabled}
@@ -82,6 +84,7 @@ export default function PatientLocationFields({ value, onChange, locations, load
         <input value={current.rut} onChange={event => set({ rut: formatRut(event.target.value) })} disabled={disabled}
           className={control} placeholder="12.345.678-9" autoComplete="off" />
       </label>
+      </>)}
       <label className="block">
         <span className={label}>Sala</span>
         <select value={current.sala} onChange={event => selectSala(event.target.value)} disabled={disabled || loading} className={control}>

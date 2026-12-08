@@ -27,3 +27,8 @@ export const DESCRIPCION_BAJO_TITULO = false;
 //         de su cama). Los formularios se siguen llenando, descargando e imprimiendo.
 // true  → botón visible como antes.
 export const HODOM_AGREGAR_REGISTRO = false;
+
+// true  → al guardar resultados en una cama (protocolo de insulina, NRS-2002) solo
+//         se piden sala y cama: nombre y RUT no se muestran, no se imprimen ni se guardan.
+// false → vuelven los campos Nombre y RUT, obligatorios para guardar, como antes.
+export const PACIENTE_SOLO_UBICACION = true;
