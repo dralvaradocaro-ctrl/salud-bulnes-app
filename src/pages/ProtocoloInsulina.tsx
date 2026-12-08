@@ -184,7 +184,7 @@ const ProtocoloInsulina = () => {
         color: 'hsl(215 25% 27%)',
       } as React.CSSProperties}>
         <header className="bg-card border-b border-border shadow-sm print:hidden">
-          <div className="max-w-5xl mx-auto px-4 sm:px-6 py-4">
+          <div className="page-wide mx-auto px-4 sm:px-6 py-4">
             <Button variant="ghost" size="sm" onClick={() => navigate(-1)} className="mb-3">
               <ArrowLeft className="w-4 h-4 mr-2" />Volver
             </Button>
@@ -204,7 +204,7 @@ const ProtocoloInsulina = () => {
           </div>
         </header>
 
-        <main className="max-w-5xl mx-auto px-4 sm:px-6 py-8">
+        <main className="page-wide mx-auto px-4 sm:px-6 py-8">
           <Card className="p-6 sm:p-8 shadow-xl">
             <Tabs value={activeTab} onValueChange={setActiveTab}>
               <TabsList className="grid w-full grid-cols-4 mb-8 print:hidden">

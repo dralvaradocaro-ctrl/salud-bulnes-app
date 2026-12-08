@@ -17,6 +17,9 @@ import {
 } from 'lucide-react';
 import { isHiddenCalculatorId, isHiddenCalculatorName } from '@/components/utils/hiddenContent';
 import MermaidDiagram from './MermaidDiagram';
+import WardMapBlock from './WardMapBlock';
+import EmailListBlock from './EmailListBlock';
+import MermaidCarousel from './MermaidCarousel';
 import TacoDecisionCalculator from '@/components/calculators/TacoDecisionCalculator';
 import LightCriteriaCalculator from '@/components/calculators/LightCriteriaCalculator';
 import OpioidConversionCalculator from '@/components/calculators/OpioidConversionCalculator';
@@ -38,7 +41,7 @@ import HeartsPathway, { HeartsTreatmentLadder } from './HeartsPathway';
 import { renderModularBlock, ModularReference } from './modular/ModularBlock';
 import ModularTabBar from './modular/ModularTabBar';
 import ModuleCard from './modular/ModuleCard';
-import { blockSize, isDocumentInfoBlock, packRows, summarizeBlocks } from '@/lib/blockContent';
+import { blockSize, isDocumentInfoBlock, packRows, packRowsWide, summarizeBlocks } from '@/lib/blockContent';
 
 // Renders text with inline clickable links for patterns defined in block.links.
 // block.links value can be:
@@ -867,6 +870,14 @@ export default function ResponsiveTopicLayout({ blocks = [], layoutMode = 'auto'
       case 'table':
         return <TableBlock key={block.id} block={block} />;
 
+      case 'mermaid_carousel':
+        return <MermaidCarousel key={block.id} slides={block.slides} />;
+
+      case 'email_list':
+        return <EmailListBlock key={block.id} block={block} />;
+      case 'ward_map':
+        return <WardMapBlock key={block.id} block={block} />;
+
       case 'text':
         return (
           <div key={block.id} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
@@ -1253,8 +1264,9 @@ export default function ResponsiveTopicLayout({ blocks = [], layoutMode = 'auto'
   };
 
   const SPAN_CLASS = { 12: 'lg:col-span-12', 8: 'lg:col-span-8', 6: 'lg:col-span-6', 4: 'lg:col-span-4' };
+  const SPAN_CLASS_WIDE = { 12: '2xl:col-span-12', 8: '2xl:col-span-8', 6: '2xl:col-span-6', 4: '2xl:col-span-4' };
 
-  const renderSafeBlockAt = (block, span = 0) => {
+  const renderSafeBlockAt = (block, span = 0, wideSpan = 0) => {
     try {
       const rendered = renderBlock(block, span >= 8);
       if (!rendered) return null;
@@ -1264,7 +1276,7 @@ export default function ResponsiveTopicLayout({ blocks = [], layoutMode = 'auto'
           key={block?.id || `${block?.type || 'block'}-${block?.title || 'untitled'}`}
           blockTitle={block?.title}
         >
-          <section id={protocolBlockAnchor(block, safeBlocks.indexOf(block))} className={`scroll-mt-64 ${SPAN_CLASS[span] || ''}`}>{rendered}</section>
+          <section id={protocolBlockAnchor(block, safeBlocks.indexOf(block))} className={`scroll-mt-64 ${SPAN_CLASS[span] || ''} ${wideSpan && wideSpan !== span ? SPAN_CLASS_WIDE[wideSpan] : ''}`}>{rendered}</section>
         </TopicBlockErrorBoundary>
       );
     } catch (error) {
@@ -1283,13 +1295,24 @@ export default function ResponsiveTopicLayout({ blocks = [], layoutMode = 'auto'
   // Lista de bloques: apilada en la vista clásica; en la modular, filas de 12 columnas sin huecos (8+4, 4+4+4…).
   // Al cambiar de pestaña el contenido entra con un fundido y un leve ascenso, en vez de aparecer de golpe.
   const enter = 'animate-in fade-in slide-in-from-bottom-2 duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] fill-mode-both motion-reduce:animate-none';
-  const renderBlockList = (list) => {
+  // Dos o más flujogramas en la misma lista se presentan juntos como diapositivas,
+  // en el lugar del primero.
+  const groupMermaid = (list) => {
+    const charts = list.filter(b => b?.type === 'mermaid');
+    if (charts.length < 2) return list;
+    const carousel = { id: `mermaid-carousel-${charts[0].id || 'tab'}`, type: 'mermaid_carousel', slides: charts };
+    return list.flatMap(b => (b === charts[0] ? [carousel] : b?.type === 'mermaid' ? [] : [b]));
+  };
+  const renderBlockList = (rawList) => {
+    const list = groupMermaid(rawList);
     // Se lee al renderizar (las pestañas se declaran más abajo).
     // Única por lista (dos listas hermanas no pueden compartir key, o React deja copias al cambiar de pestaña).
-    const tabKey = [activeTab, activeSubtab, localTab, gesTab, safeBlocks.indexOf(list[0])].join('|');
+    const tabKey = [activeTab, activeSubtab, localTab, gesTab, safeBlocks.indexOf(rawList[0])].join('|');
     if (!isModular) return <div key={tabKey} className={`space-y-5 ${enter}`}>{list.map(renderSafeBlock).filter(Boolean)}</div>;
-    const spans = packRows(list.map(blockSize));
-    return <div key={tabKey} className={`grid items-start gap-4 lg:grid-cols-12 ${enter}`}>{list.map((block, i) => renderSafeBlockAt(block, spans[i])).filter(Boolean)}</div>;
+    const sizes = list.map(blockSize);
+    const spans = packRows(sizes);
+    const wideSpans = packRowsWide(sizes);
+    return <div key={tabKey} className={`grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-12 2xl:gap-5 ${enter}`}>{list.map((block, i) => renderSafeBlockAt(block, spans[i], wideSpans[i])).filter(Boolean)}</div>;
   };
 
   // Existing published TACO content gains the calculator without rewriting its source.

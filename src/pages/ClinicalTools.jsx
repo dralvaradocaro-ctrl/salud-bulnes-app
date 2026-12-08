@@ -82,7 +82,7 @@ export default function ClinicalTools() {
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-emerald-50">
       {/* Sticky Header */}
       <div className="sticky top-0 z-40 bg-white/80 backdrop-blur-xl border-b border-slate-200">
-        <div className="max-w-5xl mx-auto px-4 py-4">
+        <div className="page-wide mx-auto px-4 py-4">
           <div className="flex items-center gap-4 mb-4">
             <Link to={createPageUrl('Home')}>
               <Button variant="ghost" size="icon" className="rounded-xl">
@@ -98,7 +98,7 @@ export default function ClinicalTools() {
         </div>
       </div>
 
-      <div className="max-w-5xl mx-auto px-4 py-8">
+      <div className="page-wide mx-auto px-4 py-8">
         {/* Specialty Filters */}
         <div className="mb-8 overflow-x-auto pb-2">
           <div className="flex gap-2 min-w-max">

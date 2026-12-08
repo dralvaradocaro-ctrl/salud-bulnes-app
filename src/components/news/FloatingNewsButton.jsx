@@ -510,7 +510,7 @@ function TimelineNewsList({ items }) {
   );
 }
 
-export default function FloatingNewsButton({ currentPageName }) {
+export default function FloatingNewsButton({ currentPageName, inline = false }) {
   const [view, setView] = useState('recent');
   const [isCollapsed, setIsCollapsed] = useState(() => {
     if (typeof window === 'undefined') return false;
@@ -571,7 +571,7 @@ export default function FloatingNewsButton({ currentPageName }) {
 
   return (
     <Sheet>
-      <div className="fixed bottom-20 right-3 z-40 flex items-center gap-1 md:bottom-5 md:right-5 print:hidden">
+      <div className={inline ? 'flex items-center gap-1 print:hidden' : 'fixed bottom-20 right-3 z-40 flex items-center gap-1 md:bottom-5 md:right-5 print:hidden'}>
         <SheetTrigger asChild>
           <button
             type="button"

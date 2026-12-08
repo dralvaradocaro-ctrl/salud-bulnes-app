@@ -1,3 +1,4 @@
+import { IA_SOLO_BUSCADOR } from '@/lib/featureFlags';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
@@ -1736,11 +1737,11 @@ ${JSON.stringify(buildProaContext(f), null, 2)}`;
             </Section>
 
             {/* Recomendaciones PROA */}
-            <Section title="Recomendaciones del equipo PROA" right={
+            <Section title="Recomendaciones del equipo PROA" right={IA_SOLO_BUSCADOR ? null : (
               <Button type="button" size="sm" variant="outline" onClick={suggestModifications} disabled={aiSuggesting} className="gap-1 text-xs h-7">
                 <Sparkles className="h-3 w-3" /> {aiSuggesting ? 'Generando…' : 'Sugerencia'}
               </Button>
-            }>
+            )}>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-1.5">
                 {RECOMENDACIONES.map(rec => (
                   <label key={rec} className="flex items-start gap-2 text-sm text-slate-700 cursor-pointer hover:bg-teal-50/60 rounded px-1 py-0.5">

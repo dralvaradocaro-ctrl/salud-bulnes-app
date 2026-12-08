@@ -1,3 +1,4 @@
+import { IA_SOLO_BUSCADOR } from '@/lib/featureFlags';
 /**
  * Cliente directo a Google Gemini API para interpretación de recetas.
  * Reemplaza la edge function `parse-prescription` que usaba LOVABLE_API_KEY (de pago).
@@ -257,6 +258,7 @@ export async function parsePrescriptionWithGemini(
   prescriptionText: string,
   medicationsList: MedicationFromDB[]
 ): Promise<{ medications: ParsedMedication[] }> {
+  if (IA_SOLO_BUSCADOR) throw new Error('La inteligencia artificial está desactivada en este módulo.');
   const shorthand = parseStructuredShorthand(prescriptionText);
   if (shorthand) return { medications: shorthand };
 

@@ -7,10 +7,12 @@ import { useQuery } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
 import GlobalSearch from '@/components/search/GlobalSearch';
 import CategoryCard from '@/components/home/CategoryCard';
+import TopicIndexSheet from '@/components/home/TopicIndexSheet';
 import { createPageUrl } from '@/utils';
-import { Activity, Users, FileText, Sparkles, Calculator, Syringe, ArrowRight, CalendarDays } from 'lucide-react';
+import { Activity, Users, FileText, Sparkles, Calculator, Syringe, ArrowRight, CalendarDays, Workflow } from 'lucide-react';
 import { countedCalculators } from '@/components/calculators/catalog';
 import { supabase } from '@/lib/supabase';
+import { isLocalFlow } from '@/lib/topicStatus';
 
 export default function Home() {
   // autoFocus solo en desktop — en móvil abre el teclado y molesta al volver al home
@@ -40,15 +42,26 @@ export default function Home() {
 
   // Sólo se necesitan dos números: pedir la tabla completa (con el contenido
   // de cada tema) costaba ~1,2 MB en cada apertura de la portada.
-  const { data: topicStats = { total: 0, withProtocol: 0 } } = useQuery({
-    queryKey: ['topics-count'],
+  // Solo columnas livianas (sin el contenido de cada tema): alcanzan para los
+  // contadores y para el índice que abren las tarjetas "Temas" y "Protocolos locales".
+  const { data: topicIndex = [] } = useQuery({
+    queryKey: ['topics-index'],
     staleTime: 5 * 60 * 1000,
     queryFn: async () => {
-      const { data, error } = await supabase.from('topics').select('id,has_local_protocol');
+      const { data, error } = await supabase.from('topics').select('id,name,category_id,subcategory,protocol_code,protocol_validity,has_local_protocol,tipo_contenido');
       if (error) throw error;
-      return { total: data.length, withProtocol: data.filter(t => t.has_local_protocol).length };
+      return data;
     },
   });
+  const topicStats = {
+    total: topicIndex.length,
+    withProtocol: topicIndex.filter(t => t.has_local_protocol && !isLocalFlow(t)).length,
+    flows: topicIndex.filter(isLocalFlow).length,
+  };
+  const [indexOpen, setIndexOpen] = useState(false);
+  const [indexFilter, setIndexFilter] = useState('todos');
+  const openIndex = (filter) => { setIndexFilter(filter); setIndexOpen(true); };
+  const scrollToAreas = () => document.getElementById('areas-consulta')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
   const protocolCount = topicStats.withProtocol;
   const calculatorCount = countedCalculators.length;
@@ -62,7 +75,7 @@ export default function Home() {
         <div className="absolute top-0 right-0 w-96 h-96 bg-blue-100 rounded-full blur-3xl opacity-40 -translate-y-1/2 translate-x-1/2"></div>
         <div className="absolute bottom-0 left-0 w-72 h-72 bg-violet-100 rounded-full blur-3xl opacity-40 translate-y-1/2 -translate-x-1/2"></div>
         
-        <div className="relative max-w-5xl mx-auto px-4 pt-16 pb-8">
+        <div className="relative page-wide mx-auto px-4 pt-16 pb-8">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -98,7 +111,7 @@ export default function Home() {
             transition={{ delay: 0.2 }}
             className="flex flex-wrap justify-center gap-4 mb-8"
           >
-            <div className="flex items-center gap-3 px-5 py-3 bg-white rounded-2xl shadow-sm border border-slate-100">
+            <button type="button" onClick={() => openIndex('todos')} aria-label="Ver todos los temas" className="flex items-center gap-3 px-5 py-3 bg-white rounded-2xl shadow-sm border border-slate-100 text-left transition-[box-shadow,border-color,transform] duration-150 hover:border-slate-200 hover:shadow-md active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
               <div className="p-2 bg-blue-100 rounded-xl">
                 <FileText className="h-5 w-5 text-blue-600" />
               </div>
@@ -106,17 +119,26 @@ export default function Home() {
                 <p className="text-2xl font-bold text-slate-900">{topicStats.total}</p>
                 <p className="text-sm text-slate-500">Temas disponibles</p>
               </div>
-            </div>
-            <div className="flex items-center gap-3 px-5 py-3 bg-white rounded-2xl shadow-sm border border-slate-100">
+            </button>
+            <button type="button" onClick={() => openIndex('local')} aria-label="Ver protocolos locales" className="flex items-center gap-3 px-5 py-3 bg-white rounded-2xl shadow-sm border border-slate-100 text-left transition-[box-shadow,border-color,transform] duration-150 hover:border-slate-200 hover:shadow-md active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
               <div className="p-2 bg-green-100 rounded-xl">
                 <Activity className="h-5 w-5 text-green-600" />
               </div>
               <div>
                 <p className="text-2xl font-bold text-slate-900">{protocolCount}</p>
-                <p className="text-sm text-slate-500">Fichas locales registradas</p>
+                <p className="text-sm text-slate-500">Protocolos locales</p>
               </div>
-            </div>
-            <div className="flex items-center gap-3 px-5 py-3 bg-white rounded-2xl shadow-sm border border-slate-100">
+            </button>
+            <button type="button" onClick={() => openIndex('flujo')} aria-label="Ver flujos locales" className="flex items-center gap-3 px-5 py-3 bg-white rounded-2xl shadow-sm border border-slate-100 text-left transition-[box-shadow,border-color,transform] duration-150 hover:border-slate-200 hover:shadow-md active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
+              <div className="p-2 bg-sky-100 rounded-xl">
+                <Workflow className="h-5 w-5 text-sky-600" />
+              </div>
+              <div>
+                <p className="text-2xl font-bold text-slate-900">{topicStats.flows}</p>
+                <p className="text-sm text-slate-500">Flujos locales</p>
+              </div>
+            </button>
+            <button type="button" onClick={scrollToAreas} aria-label="Ir a las categorías" className="flex items-center gap-3 px-5 py-3 bg-white rounded-2xl shadow-sm border border-slate-100 text-left transition-[box-shadow,border-color,transform] duration-150 hover:border-slate-200 hover:shadow-md active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
               <div className="p-2 bg-violet-100 rounded-xl">
                 <Users className="h-5 w-5 text-violet-600" />
               </div>
@@ -124,7 +146,7 @@ export default function Home() {
                 <p className="text-2xl font-bold text-slate-900">{categories.length}</p>
                 <p className="text-sm text-slate-500">Categorías</p>
               </div>
-            </div>
+            </button>
             <Link
               to={createPageUrl('AllCalculators')}
               className="flex items-center gap-3 px-5 py-3 bg-gradient-to-br from-purple-500 to-purple-600 rounded-2xl shadow-md hover:shadow-lg transition-all group cursor-pointer"
@@ -179,19 +201,19 @@ export default function Home() {
       </div>
 
       {/* Categories Section */}
-      <div className="max-w-5xl mx-auto px-4 pb-20">
+      <div className="page-wide mx-auto px-4 pb-20">
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.3 }}
           className="mb-8"
         >
-          <h2 className="text-2xl font-bold text-slate-900">Áreas de Consulta</h2>
+          <h2 id="areas-consulta" className="scroll-mt-6 text-2xl font-bold text-slate-900">Áreas de Consulta</h2>
           <p className="text-slate-600 mt-1">Seleccione una categoría para explorar</p>
         </motion.div>
 
         {isLoading ? (
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-6">
             {[1, 2, 3, 4, 5].map(i => (
               <div key={i} className="bg-white rounded-3xl p-6 animate-pulse">
                 <div className="w-16 h-16 bg-slate-200 rounded-2xl mb-4"></div>
@@ -201,7 +223,7 @@ export default function Home() {
             ))}
           </div>
         ) : categoryEntries.length > 0 ? (
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-6">
             {categoryEntries.map((category, index) => (
               <CategoryCard
                 key={category.id}
@@ -217,8 +239,17 @@ export default function Home() {
         )}
       </div>
 
+      <TopicIndexSheet
+        open={indexOpen}
+        onOpenChange={setIndexOpen}
+        filter={indexFilter}
+        onFilterChange={setIndexFilter}
+        topics={topicIndex}
+        categories={categories}
+      />
+
       {/* Footer note */}
-      <div className="pb-10 px-4 max-w-5xl mx-auto space-y-5">
+      <div className="pb-10 px-4 page-wide mx-auto space-y-5">
 
         {/* Créditos */}
         <div className="text-center text-sm text-slate-500">

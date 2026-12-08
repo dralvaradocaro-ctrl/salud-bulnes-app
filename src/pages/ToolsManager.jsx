@@ -58,7 +58,7 @@ export default function ToolsManager() {
   return (
     <div className="min-h-screen bg-slate-50">
       <div className="sticky top-0 z-40 bg-white border-b border-slate-200">
-        <div className="max-w-6xl mx-auto px-4 py-4">
+        <div className="page-wide mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
               <Link to={createPageUrl('AdminDashboard')}>
@@ -89,7 +89,7 @@ export default function ToolsManager() {
         </div>
       </div>
 
-      <div className="max-w-6xl mx-auto px-4 py-8">
+      <div className="page-wide mx-auto px-4 py-8">
         {isLoading ? (
           <div className="text-center py-12">
             <div className="animate-spin h-10 w-10 border-4 border-blue-500 border-t-transparent rounded-full mx-auto"></div>
@@ -99,7 +99,7 @@ export default function ToolsManager() {
             {Object.entries(groupedBySpecialty).map(([specialty, specTools]) => (
               <div key={specialty}>
                 <h2 className="text-lg font-bold text-slate-900 mb-4">{specialty}</h2>
-                <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div className="grid md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-4">
                   {specTools.map((tool) => (
                     <Card key={tool.id} className="p-4">
                       <div className="flex items-start justify-between mb-3">

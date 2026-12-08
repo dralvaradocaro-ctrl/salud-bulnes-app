@@ -13,7 +13,7 @@ import { isHiddenClinicalTool } from '@/components/utils/hiddenContent';
 import { calculatorReferences, clinicalToolCalculatorId } from '@/components/calculators/catalog';
 import { filterStaticPages, staticPages } from '@/components/search/staticPages';
 import { getTopicVisual } from '@/lib/topicVisuals';
-import { hasSsnProtocolBadge, hasSsnOrdinarioBadge } from '@/lib/topicStatus';
+import { hasSsnBadge, SSN_BADGE_LABEL } from '@/lib/topicStatus';
 import { invokeLLM } from '@/lib/gemini';
 import { unifySearchResults, limitSearchResults } from '@/components/search/unifySearchResults';
 
@@ -41,6 +41,7 @@ Formato: [{ "name": "nombre exacto del ítem", "reason": "por qué es relevante 
 Si no hay nada relevante, devuelve [].`;
 
   const result = await invokeLLM({
+    scope: 'buscador',
     prompt,
     response_json_schema: { type: 'array' },
   });
@@ -339,14 +340,9 @@ function ResultRow({ item, aiReason, onClose, onNavigate }) {
           Flujo local
         </span>
       )}
-      {item.type === 'topic' && hasSsnProtocolBadge(item) && (
+      {item.type === 'topic' && hasSsnBadge(item) && (
         <span className="px-2 py-1 text-xs font-medium bg-cyan-50 text-cyan-700 rounded-full flex-shrink-0">
-          Protocolo SSÑ
-        </span>
-      )}
-      {item.type === 'topic' && hasSsnOrdinarioBadge(item) && (
-        <span className="px-2 py-1 text-xs font-medium bg-cyan-50 text-cyan-700 rounded-full flex-shrink-0">
-          Ordinario SSÑ
+          {SSN_BADGE_LABEL}
         </span>
       )}
       <ArrowRight className="h-4 w-4 text-slate-400 flex-shrink-0" />

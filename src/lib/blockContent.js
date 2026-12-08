@@ -77,7 +77,7 @@ export function groupBySeparators(items = []) {
 // Ancho que pide cada bloque en la grilla de 12 columnas.
 const FULL_TYPES = new Set([
   'table', 'mermaid', 'image_gallery', 'medications', 'clinical', 'checklist', 'protocol_header',
-  'hearts_pathway', 'hearts_ladder', 'dose_calculator', 'score_calculator',
+  'hearts_pathway', 'hearts_ladder', 'dose_calculator', 'score_calculator', 'ward_map', 'mermaid_carousel', 'email_list',
 ]);
 
 export function blockSize(block) {
@@ -104,6 +104,22 @@ export function packRows(sizes = []) {
     if (a === 'narrow' && b === 'wide') { spans[i] = 4; spans[i + 1] = 8; i += 2; continue; }
     if (a === 'narrow' && b === 'narrow') { spans[i] = 6; spans[i + 1] = 6; i += 2; continue; }
     spans[i] = 12; i += 1; // dos anchos seguidos: cada uno en su fila
+  }
+  return spans;
+}
+
+// Reparto para pantallas muy anchas (≥1536 px, página a todo el ancho): igual que packRows,
+// pero tres angostos seguidos caben en una fila (4 + 4 + 4), porque ahí cada tercio supera los 400 px.
+export function packRowsWide(sizes = []) {
+  const spans = new Array(sizes.length).fill(12);
+  let i = 0;
+  while (i < sizes.length) {
+    if (sizes[i] === 'narrow' && sizes[i + 1] === 'narrow' && sizes[i + 2] === 'narrow') {
+      spans[i] = 4; spans[i + 1] = 4; spans[i + 2] = 4; i += 3; continue;
+    }
+    const [a, b] = packRows(sizes.slice(i, i + 2));
+    spans[i] = a;
+    if (a !== 12) { spans[i + 1] = b; i += 2; } else { i += 1; }
   }
   return spans;
 }

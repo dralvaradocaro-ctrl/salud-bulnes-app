@@ -10,7 +10,7 @@ const moduleUrl = module => (module.login
 
 export default function OperacionClinica() {
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8 pb-28">
+    <div className="mx-auto page-wide px-4 py-8 pb-28">
       <h1 className="flex items-center gap-3 text-2xl font-bold text-slate-900"><Briefcase />Trabajo</h1>
       <p className="mb-8 mt-2 text-slate-600">
         Módulos con seguimiento durante el turno. Cada uno conserva sus requisitos de ingreso y permisos.
@@ -21,7 +21,7 @@ export default function OperacionClinica() {
           <section key={section.id}>
             <h2 className="text-lg font-semibold text-slate-900">{section.title}</h2>
             <p className="mb-3 text-xs text-slate-500">{section.subtitle}</p>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
               {section.modules.map(module => {
                 const tone = FORM_TONES[module.tone] || FORM_TONES.slate;
                 return (

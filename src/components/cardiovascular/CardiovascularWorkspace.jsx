@@ -1,3 +1,4 @@
+import { IA_SOLO_BUSCADOR } from '@/lib/featureFlags';
 import { loadPage } from '@/lib/loadPage';
 import { useEffect, useMemo, useRef, useState, lazy, Suspense } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -148,6 +149,7 @@ export default function CardiovascularWorkspace() {
     const text = ask.trim();
     if (!text) return;
     setThinking(true); setError('');
+    if (IA_SOLO_BUSCADOR) { setProposal({ ...localProposal(text), source: 'local' }); return; }
     try { setProposal({ ...(await interpretRequest(text)), source: 'ia' }); } catch { setProposal({ ...localProposal(text), source: 'local' }); }
     setThinking(false);
   };

@@ -10,6 +10,8 @@ const MONTHS = {
 export function parseSpanishDate(str) {
   if (!str) return null;
   const parts = str.trim().toLowerCase().split(/\s+/);
+  // Solo el año ("2028"): vence al cierre de ese año.
+  if (parts.length === 1 && /^\d{4}$/.test(parts[0])) return new Date(parseInt(parts[0], 10), 11, 31);
   if (parts.length < 2) return null;
   const month = MONTHS[parts[0]];
   const year = parseInt(parts[parts.length - 1], 10);

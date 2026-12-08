@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { toSentenceCase, stripStepPrefix, parseKeyValue, groupBySeparators, blockSize, packRows, summarizeBlocks, readKeyFacts, leadingCode, listCarriesCodes, isDocumentInfoBlock } from './blockContent.js';
+import { toSentenceCase, stripStepPrefix, parseKeyValue, groupBySeparators, blockSize, packRows, packRowsWide, summarizeBlocks, readKeyFacts, leadingCode, listCarriesCodes, isDocumentInfoBlock } from './blockContent.js';
 
 test('uppercase separator titles become sentence case, keeping acronyms', () => {
   assert.equal(toSentenceCase('VÍA ORAL (paciente cooperador)'), 'Vía oral (paciente cooperador)');
@@ -99,4 +99,11 @@ test('key facts come from the key_facts block, at most four, empty values droppe
   assert.deepEqual(facts[0], { label: 'Evaluar con', value: 'Escala RASS', note: '', tone: 'amber' });
   assert.equal(facts[1].tone, 'neutral');
   assert.deepEqual(readKeyFacts([{ type: 'text' }]), []);
+});
+
+test('packRowsWide: tres angostos en una fila en pantallas anchas', () => {
+  assert.deepEqual(packRowsWide(['narrow', 'narrow', 'narrow']), [4, 4, 4]);
+  assert.deepEqual(packRowsWide(['narrow', 'narrow', 'narrow', 'narrow']), [4, 4, 4, 12]);
+  assert.deepEqual(packRowsWide(['wide', 'narrow', 'full']), [8, 4, 12]);
+  assert.deepEqual(packRowsWide(['narrow', 'narrow', 'wide']), [6, 6, 12]);
 });

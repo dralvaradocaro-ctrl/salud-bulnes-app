@@ -29,7 +29,7 @@ import { getTopicVisual } from '@/lib/topicVisuals';
 import { hasGuaranteeContent, extractGuaranteeStages } from '@/lib/guarantees';
 import { getProtocolValidityStatus } from '@/lib/protocolUtils';
 import { getGesTopicMeta } from '@/lib/ges';
-import { getTopicProtocolStatus, hasSsnProtocolBadge, hasMinsalOrdinarioBadge, hasSsnOrdinarioBadge } from '@/lib/topicStatus';
+import { getTopicProtocolStatus, hasMinsalOrdinarioBadge, hasSsnBadge, SSN_BADGE_LABEL } from '@/lib/topicStatus';
 import ReactMarkdown from 'react-markdown';
 import {
   ChevronLeft,
@@ -43,6 +43,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { DESCRIPCION_BAJO_TITULO } from '@/lib/featureFlags';
 
 // Helper functions for special content rendering
 const shouldRenderSpecial = (topic) => {
@@ -554,9 +555,8 @@ export default function TopicDetail() {
       isGesTopic && topic.order ? `GES N.°${topic.order}` : null,
       isGesTopic ? gesArea : null,
       topicStatus === 'local' ? 'Protocolo local' : topicStatus === 'checklist' ? 'Pauta de cotejo' : null,
-      hasSsnProtocolBadge(topic) ? 'Protocolo SSÑ' : null,
+      hasSsnBadge(topic) ? SSN_BADGE_LABEL : null,
       hasMinsalOrdinarioBadge(topic) ? 'Ordinario MINSAL' : null,
-      hasSsnOrdinarioBadge(topic) ? 'Ordinario SSÑ' : null,
       (topic.tipo_contenido || []).includes('flujo_local') ? 'Flujo local' : null,
     ].filter(Boolean);
     const extractedStages = isGesTopic && !showGesFallback ? extractGuaranteeStages(topic) : [];
@@ -589,7 +589,7 @@ export default function TopicDetail() {
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-blue-50">
       {/* Sticky Header */}
       <div data-sticky-header className="sticky top-0 z-40 bg-white/80 backdrop-blur-xl border-b border-slate-200">
-        <div className="max-w-5xl mx-auto px-4 py-4">
+        <div className="page-wide mx-auto px-4 py-4">
           <div className="flex items-center gap-4 mb-4">
             <Button type="button" variant="ghost" size="icon" className="rounded-xl" onClick={handleBack}>
                 <ChevronLeft className="h-5 w-5" />
@@ -634,19 +634,14 @@ export default function TopicDetail() {
                       {{ vigente: 'Vigente', proximo: 'Próximo a vencer', vencido: 'Vencido' }[protocolValidityStatus]}
                     </Badge>
                   )}
-                  {hasSsnProtocolBadge(topic) && (
+                  {hasSsnBadge(topic) && (
                     <Badge className="bg-cyan-50 text-cyan-700 border-cyan-200 px-2 py-0.5 text-[11px] font-semibold">
-                      Protocolo SSÑ
+                      {SSN_BADGE_LABEL}
                     </Badge>
                   )}
                   {hasMinsalOrdinarioBadge(topic) && (
                     <Badge className="bg-indigo-50 text-indigo-700 border-indigo-200 px-2 py-0.5 text-[11px] font-semibold">
                       Ordinario MINSAL
-                    </Badge>
-                  )}
-                  {hasSsnOrdinarioBadge(topic) && (
-                    <Badge className="bg-cyan-50 text-cyan-700 border-cyan-200 px-2 py-0.5 text-[11px] font-semibold">
-                      Ordinario SSÑ
                     </Badge>
                   )}
                   {(topic.tipo_contenido || []).includes('flujo_local') && (
@@ -667,7 +662,7 @@ export default function TopicDetail() {
         </div>
       </div>
 
-      <div className="max-w-5xl mx-auto px-4 py-8">
+      <div className="page-wide mx-auto px-4 py-8">
         {/* Topic Header — GES gradient for GES topics, generic for others, hidden when fallback renders its own */}
         {!showGesFallback && (
           <motion.div
@@ -695,13 +690,15 @@ export default function TopicDetail() {
                             const s = getTopicProtocolStatus(topic);
                             const label = s === 'local'
                               ? 'Con protocolo local'
-                              : s === 'checklist'
+                              : s === 'flujo'
+                                ? 'Flujo local'
+                                : s === 'checklist'
                                 ? 'Pauta de cotejo'
                                 : 'Sin protocolo local';
                             return <Badge className={`border ${gesTheme.softBadge}`}>{label}</Badge>;
                           })()}
                         </div>
-                        {topic.description && (
+                        {DESCRIPCION_BAJO_TITULO && topic.description && (
                           <h2 className="text-xl font-bold leading-snug tracking-tight text-white md:text-2xl">
                             {topic.description}
                           </h2>
@@ -772,7 +769,7 @@ export default function TopicDetail() {
                 );
               })() : (
               <div className="space-y-5">
-                {topic.description && (
+                {DESCRIPCION_BAJO_TITULO && topic.description && (
                   <p className="max-w-4xl text-lg leading-relaxed text-slate-600">
                     {topic.description}
                   </p>

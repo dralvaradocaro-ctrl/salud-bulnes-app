@@ -56,7 +56,7 @@ export default function AdminDashboard() {
   return (
     <div className="min-h-screen bg-slate-50">
       <div className="sticky top-0 z-40 bg-white border-b border-slate-200 shadow-sm">
-        <div className="max-w-6xl mx-auto px-4 py-3">
+        <div className="page-wide mx-auto px-4 py-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
@@ -130,7 +130,7 @@ export default function AdminDashboard() {
         </div>
       </div>
 
-      <div className="max-w-6xl mx-auto px-4 py-6">
+      <div className="page-wide mx-auto px-4 py-6">
 
         {groupedTopics.length === 0 ? (
           <div className="text-center py-16 bg-white rounded-xl border border-slate-200">
@@ -147,7 +147,7 @@ export default function AdminDashboard() {
                   <span className="text-xs text-slate-400">({category.topics.length})</span>
                 </div>
                 
-                <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-3">
+                <div className="grid md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-3">
                   {category.topics.map(topic => (
                     <Link
                       key={topic.id}

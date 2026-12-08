@@ -8,6 +8,7 @@ import { TONES } from './tones';
 import GlasgowModule from './GlasgowModule';
 import ModuleCard from './ModuleCard';
 import ProtocolFicha, { hasFichaContent } from './ProtocolFicha';
+import { DESCRIPCION_BAJO_TITULO } from '@/lib/featureFlags';
 
 const VALIDITY_CHIP = {
   vigente: { label: 'Vigente', chip: 'bg-green-100 text-green-900', dot: 'bg-green-700' },
@@ -44,7 +45,7 @@ export default function ModularTopicView({
   return (
     <div className="min-h-screen bg-slate-100 text-slate-900">
       <header data-sticky-header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
-        <div className="mx-auto flex h-14 max-w-5xl items-center gap-2 px-4">
+        <div className="mx-auto flex h-14 page-wide items-center gap-2 px-4">
           <button type="button" onClick={onBack} aria-label="Volver" className="flex h-10 w-10 flex-none items-center justify-center rounded-xl text-slate-900 hover:bg-slate-100">
             <ChevronLeft className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -102,7 +103,7 @@ export default function ModularTopicView({
 
       {/* Identidad del protocolo y lo esencial */}
       <section aria-labelledby="protocolo-titulo" className="border-b border-slate-200 bg-white">
-        <div className="mx-auto max-w-5xl px-4 py-5">
+        <div className="mx-auto page-wide px-4 py-5">
           <div className="flex items-start gap-4">
             <span aria-hidden="true" className="hidden h-[52px] w-[52px] flex-none items-center justify-center rounded-2xl bg-slate-900 text-white sm:flex">
               <TopicIcon className="h-6 w-6" />
@@ -123,7 +124,7 @@ export default function ModularTopicView({
                   {statusAction && <li className="inline-flex items-center">{statusAction}</li>}
                 </ul>
               )}
-              {topic.description && <p className="mt-2 max-w-4xl text-[15px] leading-relaxed text-slate-700">{topic.description}</p>}
+              {DESCRIPCION_BAJO_TITULO && topic.description && <p className="mt-2 max-w-4xl text-[15px] leading-relaxed text-slate-700">{topic.description}</p>}
             </div>
           </div>
 
@@ -150,7 +151,7 @@ export default function ModularTopicView({
         </div>
       </section>
 
-      <main className="mx-auto max-w-5xl space-y-4 px-4 pb-28 pt-5">
+      <main className="mx-auto page-wide space-y-4 px-4 pb-28 pt-5">
         {(showGlasgow || gesStages.length > 0) && (
           <div className="grid gap-4 lg:grid-cols-12">
             {showGlasgow && <div className={gesStages.length > 0 ? 'lg:col-span-8' : 'lg:col-span-12'}><GlasgowModule /></div>}

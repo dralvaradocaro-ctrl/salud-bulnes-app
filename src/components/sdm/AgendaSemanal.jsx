@@ -1,3 +1,4 @@
+import { IA_SOLO_BUSCADOR } from '@/lib/featureFlags';
 import React, { useState, useEffect, useMemo } from 'react';
 import { toast } from 'sonner';
 import { sdmSupabase as supabase, explainSdmWriteError, insertOneoffBlock } from './lib/sdmSupabase';
@@ -813,7 +814,7 @@ ${table}
   // Tope de 8 correcciones por pasada para no entrar en bucle si la IA
   // propone fixes que generan otros errores.
   async function runAiAutofix({ silent = false } = {}) {
-    if (aiAutoRunning) return;
+    if (IA_SOLO_BUSCADOR || aiAutoRunning) return;
     const fixable = [...visibleErrors, ...visibleWarnings].filter(isAiFixable);
     if (fixable.length === 0) {
       if (!silent) toast.info('La IA no encontró errores resolubles automáticamente.');
@@ -856,6 +857,7 @@ ${table}
   // termina, marca aiAutoPending=true; el efecto siguiente espera al
   // próximo ciclo de validación y ejecuta el autofix una sola vez.
   useEffect(() => {
+    if (IA_SOLO_BUSCADOR) { if (aiAutoPending) setAiAutoPending(false); return; }
     if (!aiAutoPending || aiAutoRunning) return;
     const fixable = [...visibleErrors, ...visibleWarnings].filter(isAiFixable);
     if (fixable.length === 0) { setAiAutoPending(false); return; }
@@ -1174,7 +1176,7 @@ ${table}
           <Button variant="outline" size="sm" onClick={optimizarTitulares} className="gap-1.5" title="Reasigna bloques de esta semana al médico titular si está disponible"><Wand2 className="h-4 w-4" /> Optimizar titulares</Button>
           <Button variant="outline" size="sm" onClick={equilibrarCarga} className="gap-1.5" title="Distribuye los bloques de esta semana de forma homogénea entre los días"><Scale className="h-4 w-4" /> Equilibrar carga</Button>
           <Button variant="outline" size="sm" onClick={regenerarPreliminar} className="gap-1.5" title="Descarta las ediciones manuales de esta semana y vuelve al template"><RefreshCw className="h-4 w-4" /> Regenerar</Button>
-          <Button
+          {!IA_SOLO_BUSCADOR && <Button
             variant="outline"
             size="sm"
             onClick={() => runAiAutofix({ silent: false })}
@@ -1184,7 +1186,7 @@ ${table}
           >
             <Sparkles className="h-4 w-4" />
             {aiAutoRunning ? 'IA corrigiendo…' : 'Corregir con IA'}
-          </Button>
+          </Button>}
         </div>
 
         <div className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5">
@@ -1244,7 +1246,7 @@ ${table}
             {visibleErrors.map((e, i) => {
               const targetDay = e.date ? agenda.find(d => d.date === e.date) : null;
               const isClickable = !!targetDay;
-              const aiCapable = (isClickable && ['unassigned', 'absent_assigned', 'overlap', 'auto_assigned'].includes(e.kind))
+              const aiCapable = !IA_SOLO_BUSCADOR && (isClickable && ['unassigned', 'absent_assigned', 'overlap', 'auto_assigned'].includes(e.kind))
                 || ['weekly_count_short', 'weekly_count_short_unrelocatable'].includes(e.kind);
               return (
                 <div key={'e' + i} className="flex items-center gap-2 text-red-800 px-1 -mx-1 hover:bg-red-100 rounded transition-colors">
@@ -1294,7 +1296,7 @@ ${table}
             {visibleWarnings.map((w, i) => {
               const targetDay = w.date ? agenda.find(d => d.date === w.date) : null;
               const isClickable = !!targetDay;
-              const aiCapable = (isClickable && ['auto_assigned', 'posturno_assigned', 'outside_jornada'].includes(w.kind))
+              const aiCapable = !IA_SOLO_BUSCADOR && (isClickable && ['auto_assigned', 'posturno_assigned', 'outside_jornada'].includes(w.kind))
                 || ['weekly_count_short', 'weekly_count_short_unrelocatable'].includes(w.kind);
               return (
                 <div key={'w' + i} className="flex items-center gap-2 text-amber-800 px-1 -mx-1 hover:bg-amber-100 rounded transition-colors">

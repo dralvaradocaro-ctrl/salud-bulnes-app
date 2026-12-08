@@ -1670,7 +1670,7 @@ function GestionPROA() {
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-teal-50">
       <RenalAntibioticReview open={renalReviewOpen} onClose={() => setRenalReviewOpen(false)} records={clinicalRecords} />
       <div className="sticky top-0 z-40 border-b border-slate-200 bg-white/85 backdrop-blur-xl">
-        <div className="mx-auto max-w-6xl px-4 py-4">
+        <div className="mx-auto page-wide px-4 py-4">
           <div className="flex items-center justify-between gap-4">
             <Button variant="ghost" size="icon" className="rounded-xl" onClick={goBack} title="Volver">
               <ChevronLeft className="h-5 w-5" />
@@ -1693,7 +1693,7 @@ function GestionPROA() {
         </div>
       </div>
 
-      <main className="mx-auto max-w-6xl px-4 py-8">
+      <main className="mx-auto page-wide px-4 py-8">
         <div className="grid gap-4 md:grid-cols-3">
           {modules.map(renderCard)}
         </div>

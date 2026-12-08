@@ -21,7 +21,7 @@ export default function PacienteGeneralButton() {
   const cambiar = (campo, valor) => { setSaved(false); setDraft(old => ({ ...old, [campo]: valor })); };
   const guardar = () => { general.actualizar(draft); setSaved(true); };
   const limpiar = () => { setDraft(VACIO); general.actualizar(VACIO); setSaved(false); };
-  return <div className="fixed bottom-[8.5rem] right-3 z-[65] md:bottom-[4.5rem] md:right-5 print:hidden">
+  return <div className="fixed bottom-[8.5rem] right-3 z-40 md:bottom-[4.5rem] md:right-5 print:hidden">
     <Popover onOpenChange={open => { if (open) { setDraft(Object.fromEntries(CAMPOS.map(campo => [campo, paciente[campo]]))); setSaved(false); } }}>
       <PopoverTrigger asChild><button type="button" aria-label="Datos del paciente" title={paciente.nombre ? `Paciente: ${paciente.nombre}` : 'Datos del paciente'} className="relative flex h-11 w-11 items-center justify-center rounded-full border border-blue-100 bg-white/95 text-slate-700 shadow-lg shadow-slate-900/10 backdrop-blur hover:bg-blue-50"><UserRound className="h-4 w-4" />{paciente.nombre && <span className="absolute right-0 top-0 h-2.5 w-2.5 rounded-full bg-blue-600" />}</button></PopoverTrigger>
       <PopoverContent side="top" align="end" className="z-[70] w-72 max-w-[calc(100vw-2rem)] space-y-3 bg-white text-slate-900">

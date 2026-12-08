@@ -817,7 +817,7 @@ function StatisticsDashboard({ statistics }) {
     ['Con antibioterapia', statistics.overall.atbPct, `${statistics.overall.withAtb}/${statistics.overall.occupied} pacientes`],
   ];
   const ServiceBars = ({ data, color }) => <ResponsiveContainer width="100%" height={250}><BarChart data={data} margin={{ top: 8, right: 18, left: -12, bottom: 12 }}><CartesianGrid strokeDasharray="3 3" vertical={false} /><XAxis dataKey="servicio" tick={{ fontSize: 11 }} /><YAxis domain={[0, 100]} tickFormatter={value => `${value}%`} tick={{ fontSize: 10 }} /><Tooltip formatter={value => [`${value}%`, 'Porcentaje']} /><Bar dataKey="porcentaje" fill={color} radius={[7, 7, 0, 0]} /></BarChart></ResponsiveContainer>;
-  return <main className="mx-auto max-w-[1500px] space-y-5 p-4 pb-32">
+  return <main className="mx-auto page-wide space-y-5 p-4 pb-32">
     <div><h2 className="text-2xl font-black text-slate-950">Estadística hospitalaria</h2><p className="text-sm text-slate-500">Indicadores calculados con la ocupación vigente de Vista General.</p></div>
     <section className="grid gap-3 md:grid-cols-3">{metricCards.map(([label, value, detail], index) => <div key={label} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><div className="flex items-center justify-between"><p className="text-sm font-bold text-slate-600">{label}</p><span className="h-3 w-3 rounded-full" style={{ backgroundColor: CHART_COLORS[index] }} /></div><p className="mt-2 text-4xl font-black text-slate-950">{value}%</p><p className="mt-1 text-xs text-slate-500">{detail}</p></div>)}</section>
     <section className="grid gap-4 xl:grid-cols-3">
@@ -1826,7 +1826,7 @@ function VistaHospitalizados() {
     </div>}
     {summaryOpen && <div className="fixed inset-0 z-[97] flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm"><div className="w-full max-w-2xl rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50 via-white to-teal-50 p-5 shadow-2xl"><div className="mb-4 rounded-xl bg-emerald-100/80 p-3"><h2 className="text-lg font-black text-emerald-950">Resumen clínico actual — Cama {selectedBed?.cell}</h2><p className="text-xs text-emerald-700">Edita solamente la síntesis general vigente del cuadro clínico.</p></div><Field label="Resumen clínico actual"><textarea className={`${textarea} min-h-48`} value={summaryDraft} onChange={e => setSummaryDraft(e.target.value)} placeholder="Síntesis general vigente del cuadro clínico" /></Field><div className="mt-5 flex justify-end gap-2"><Button variant="outline" onClick={() => setSummaryOpen(false)}>Cancelar</Button><Button onClick={saveClinicalSummary} className="bg-emerald-700 hover:bg-emerald-800">Guardar resumen</Button></div></div></div>}
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
-      <div className="mx-auto flex max-w-[1500px] items-center gap-3 px-4 py-3">
+      <div className="mx-auto flex page-wide items-center gap-3 px-4 py-3">
         <Button variant="ghost" size="icon" onClick={() => navigate(-1)}><ChevronLeft className="h-5 w-5" /></Button>
         <div className="shrink-0"><h1 className="truncate text-lg font-black text-slate-950">Vista general</h1>{syncState !== 'ready' && <p className="text-[10px] font-semibold text-slate-500">{syncState === 'loading' ? 'Sincronizando…' : 'Modo sin conexión'}</p>}</div>
         {!selectedBed && <label className="group relative hidden min-w-52 max-w-xl flex-1 md:block"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 transition group-focus-within:text-teal-600" /><input value={query} onChange={e => setQuery(e.target.value)} className={`${input} h-10 rounded-xl bg-slate-50 pl-10 text-sm focus:bg-white`} placeholder="Buscar cama, paciente, RUT o diagnóstico…" /></label>}
@@ -1835,7 +1835,7 @@ function VistaHospitalizados() {
       </div>
     </header>
 
-    <main className={`${activeTab === 'camas' ? 'block' : 'hidden'} mx-auto max-w-[1700px] p-4 pb-32`}>
+    <main className={`${activeTab === 'camas' ? 'block' : 'hidden'} mx-auto page-wide p-4 pb-32`}>
       <section className={`${selectedBed ? 'hidden' : 'block'} min-w-0`}>
         <div className="mb-4 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
           <div className="grid items-stretch bg-slate-50/70 sm:grid-cols-[minmax(280px,1fr)_auto_auto_auto]">

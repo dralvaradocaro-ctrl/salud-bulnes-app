@@ -1,3 +1,4 @@
+import { IA_SOLO_BUSCADOR } from '@/lib/featureFlags';
 const API_KEY = import.meta.env.VITE_AI_API_KEY;
 const BASE_URL = 'https://api.groq.com/openai/v1/chat/completions';
 const MODEL = 'openai/gpt-oss-120b';
@@ -8,7 +9,9 @@ const MODEL = 'openai/gpt-oss-120b';
  * Soporta prompt de texto, texto extraído de PDF, y respuesta JSON estructurada.
  */
 export async function invokeLLM(params) {
-  const { prompt, response_json_schema } = params;
+  const { prompt, response_json_schema, scope } = params;
+  // Interruptor IA_SOLO_BUSCADOR: fuera del buscador no se llama al modelo.
+  if (IA_SOLO_BUSCADOR && scope !== 'buscador') throw new Error('La inteligencia artificial está desactivada en este módulo.');
 
   const systemMessage = response_json_schema
     ? 'Responde ÚNICAMENTE con JSON válido, sin texto adicional, sin markdown, sin bloques de código.'

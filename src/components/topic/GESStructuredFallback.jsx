@@ -5,6 +5,7 @@ import { buildGesFallbackBlocks, getGesTopicMeta } from '@/lib/ges';
 import { extractGuaranteeStages } from '@/lib/guarantees';
 import { CheckCircle2, Clock, AlertCircle, ClipboardList } from 'lucide-react';
 import { getTopicProtocolStatus } from '@/lib/topicStatus';
+import { DESCRIPCION_BAJO_TITULO } from '@/lib/featureFlags';
 
 const ONCOLOGY_FALLBACK_STAGES = [
   {
@@ -70,7 +71,9 @@ export default function GESStructuredFallback({ topic }) {
   const headerBadgeLabel =
     protocolStatus === 'local'
       ? 'Con protocolo local'
-      : protocolStatus === 'checklist'
+      : protocolStatus === 'flujo'
+        ? 'Flujo local'
+        : protocolStatus === 'checklist'
         ? 'Pauta de cotejo'
         : 'Sin protocolo local';
 
@@ -95,7 +98,7 @@ export default function GESStructuredFallback({ topic }) {
               <Badge className={`border ${theme.softBadge}`}>{area}</Badge>
               <Badge className={`border ${theme.softBadge}`}>{headerBadgeLabel}</Badge>
             </div>
-            {topic.description && (
+            {DESCRIPCION_BAJO_TITULO && topic.description && (
               <h2 className="text-xl font-bold leading-snug tracking-tight text-white md:text-2xl">
                 {topic.description}
               </h2>

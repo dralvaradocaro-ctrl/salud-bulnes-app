@@ -48,6 +48,44 @@ function useModalOpen() {
   return open;
 }
 
+// Modo lectura: tras unos segundos sin movimiento la barra se retira para no tapar texto,
+// y vuelve en cuanto el usuario se desplaza, mueve el mouse o toca la pantalla.
+// Páginas que no tienen desplazamiento la mantienen siempre visible.
+const READING_IDLE_MS = 2500;
+function useReadingIdle(holdVisible) {
+  const [idle, setIdle] = useState(false);
+  useEffect(() => {
+    if (holdVisible) { setIdle(false); return undefined; }
+    let timer;
+    let lastX = -1; let lastY = -1;
+    const scrollable = () => document.documentElement.scrollHeight > window.innerHeight + 120;
+    const arm = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => setIdle(scrollable()), READING_IDLE_MS);
+    };
+    const wake = () => { setIdle(false); arm(); };
+    const onPointerMove = (e) => {
+      // Ignora micro-movimientos del mouse apoyado sobre la mesa.
+      if (e.pointerType === 'mouse' && Math.abs(e.clientX - lastX) + Math.abs(e.clientY - lastY) < 12) return;
+      lastX = e.clientX; lastY = e.clientY;
+      wake();
+    };
+    const opts = { passive: true, capture: true };
+    window.addEventListener('scroll', wake, opts);
+    window.addEventListener('wheel', wake, opts);
+    window.addEventListener('touchstart', wake, opts);
+    window.addEventListener('pointermove', onPointerMove, opts);
+    window.addEventListener('keydown', wake, opts);
+    arm();
+    return () => {
+      window.clearTimeout(timer);
+      ['scroll', 'wheel', 'touchstart', 'keydown'].forEach(t => window.removeEventListener(t, wake, opts));
+      window.removeEventListener('pointermove', onPointerMove, opts);
+    };
+  }, [holdVisible]);
+  return idle;
+}
+
 export default function Layout({ children, currentPageName }) {
   const location = useLocation();
   const [lastTopicUrl, setLastTopicUrl] = useState(
@@ -65,7 +103,9 @@ export default function Layout({ children, currentPageName }) {
   const isOnTopicPage = TOPIC_PAGES.includes(currentPageName);
   const typing = useTyping();
   const modalOpen = useModalOpen();
-  const hideNav = typing || modalOpen;
+  const [navHovered, setNavHovered] = useState(false);
+  const readingIdle = useReadingIdle(navHovered);
+  const hideNav = typing || modalOpen || readingIdle;
 
   const navItems = [
     { name: 'Inicio', page: 'Home', icon: Home, to: createPageUrl('Home') },
@@ -89,9 +129,11 @@ export default function Layout({ children, currentPageName }) {
       <PacienteGeneralButton />
       <nav
         aria-label="Navegación principal"
+        onPointerEnter={() => setNavHovered(true)}
+        onPointerLeave={() => setNavHovered(false)}
         aria-hidden={hideNav || undefined}
         inert={hideNav ? '' : undefined}
-        className={`fixed bottom-5 left-1/2 z-[60] hidden -translate-x-1/2 items-center gap-1 rounded-full border border-white/45 bg-white/60 p-1.5 shadow-[0_18px_45px_rgba(15,23,42,0.16)] backdrop-blur-2xl transition-[transform,opacity] duration-200 ease-out supports-[backdrop-filter]:bg-white/45 motion-reduce:transition-none md:flex print:hidden ${hideNav ? 'pointer-events-none translate-y-[calc(100%+1.5rem)] opacity-0' : ''}`}
+        className={`fixed bottom-5 left-1/2 z-[60] hidden -translate-x-1/2 items-center gap-1 rounded-full border border-white/45 bg-white/60 p-1.5 shadow-[0_18px_45px_rgba(15,23,42,0.16)] backdrop-blur-2xl transition-[transform,opacity] duration-300 [transition-timing-function:cubic-bezier(0.23,1,0.32,1)] supports-[backdrop-filter]:bg-white/45 motion-reduce:transition-none md:flex print:hidden ${hideNav ? 'pointer-events-none translate-y-[calc(100%+1.5rem)] opacity-0' : ''}`}
       >
         {navItems.map((item) => {
           const isActive = item.active ?? currentPageName === item.page;
@@ -116,7 +158,7 @@ export default function Layout({ children, currentPageName }) {
       </nav>
 
       {/* Mobile bottom navigation */}
-      <nav aria-hidden={hideNav || undefined} inert={hideNav ? '' : undefined} className={`mobile-bottom-nav md:hidden print:hidden fixed bottom-0 left-0 right-0 bg-white/95 border-t border-slate-200 z-50 px-2 backdrop-blur-xl transition-transform duration-200 ease-out motion-reduce:transition-none ${hideNav ? 'pointer-events-none translate-y-full' : ''}`}>
+      <nav aria-hidden={hideNav || undefined} inert={hideNav ? '' : undefined} className={`mobile-bottom-nav md:hidden print:hidden fixed bottom-0 left-0 right-0 bg-white/95 border-t border-slate-200 z-50 px-2 backdrop-blur-xl transition-transform duration-300 [transition-timing-function:cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none ${hideNav ? 'pointer-events-none translate-y-full' : ''}`}>
         <div className="flex justify-around gap-1">
           {navItems.map((item) => {
             const isActive = item.active ?? currentPageName === item.page;
@@ -138,13 +180,16 @@ export default function Layout({ children, currentPageName }) {
         </div>
       </nav>
 
-      <div className="fixed bottom-[5.1rem] right-[3.75rem] z-[60] print:hidden md:bottom-[1.6rem] md:right-[4.25rem]"><ThemeToggle enabled={['Home', 'TopicDetail', 'Category', 'AllCalculators', 'ClinicalTools', 'OperacionClinica', 'RedDerivacion', 'Antibiograma', 'GestionCardiovascular'].includes(currentPageName)} /></div>
 
       {/* Content with bottom padding for mobile nav */}
       <main className="mobile-bottom-content md:pb-24">
         {children}
       </main>
-      <FloatingNewsButton currentPageName={currentPageName} />
+      {/* Modo oscuro y novedades en una sola fila: la píldora "Novedades" crece hacia la izquierda y empuja la luna en vez de taparla. */}
+      <div className="fixed bottom-20 right-3 z-40 flex items-center gap-2 md:bottom-5 md:right-5 print:hidden">
+        <ThemeToggle enabled={['Home', 'TopicDetail', 'Category', 'AllCalculators', 'ClinicalTools', 'OperacionClinica', 'RedDerivacion', 'Antibiograma', 'GestionCardiovascular'].includes(currentPageName)} />
+        <FloatingNewsButton currentPageName={currentPageName} inline />
+      </div>
     </div>
     </PacienteGeneralProvider>
   );

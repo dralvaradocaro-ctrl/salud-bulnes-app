@@ -2,17 +2,20 @@ import { hasProtocolBody } from './protocolContent';
 /**
  * Estado del protocolo de un topic GES.
  *
+ *  - 'flujo'     → flujo local (tipo_contenido incluye 'flujo_local'): flujograma operativo, no un
+ *                  protocolo formal. Se cuenta aparte aunque tenga la marca de protocolo local.
  *  - 'local'     → marca local y cuerpo clínico presente (incluye campos legacy). El indicador no valida aprobación clínica.
  *  - 'checklist' → solo tiene pauta de cotejo (bloque type:'checklist' en content_blocks)
  *                  y no tiene protocolo local.
  *  - 'none'      → ni protocolo local ni pauta de cotejo cargada.
  */
-export type TopicProtocolStatus = 'local' | 'checklist' | 'none';
+export type TopicProtocolStatus = 'local' | 'flujo' | 'checklist' | 'none';
 
 interface TopicLike {
   has_local_protocol?: boolean | null;
   content_blocks?: unknown;
   tags?: unknown;
+  tipo_contenido?: unknown;
   protocol_code?: string | null;
   clinical_summary?: unknown;
   diagnostic_orientation?: unknown;
@@ -29,8 +32,13 @@ const hasChecklistBlock = (content_blocks: unknown): boolean => {
   );
 };
 
+export function isLocalFlow(topic: TopicLike | null | undefined): boolean {
+  return !!topic && Array.isArray(topic.tipo_contenido) && topic.tipo_contenido.includes('flujo_local');
+}
+
 export function getTopicProtocolStatus(topic: TopicLike | null | undefined): TopicProtocolStatus {
   if (!topic) return 'none';
+  if (isLocalFlow(topic)) return 'flujo';
   if (topic.has_local_protocol === true && hasProtocolBody(topic)) return 'local';
   if (hasChecklistBlock(topic.content_blocks)) return 'checklist';
   return 'none';
@@ -83,8 +91,17 @@ export function hasSsnOrdinarioBadge(topic: TopicLike | null | undefined): boole
   );
 }
 
+// Protocolos y ordinarios del Servicio de Salud Ñuble llevan una sola insignia.
+// Es independiente de 'flujo': un mismo tema puede aterrizar localmente (flujo local)
+// un documento SSÑ y mostrar ambas.
+export const SSN_BADGE_LABEL = 'Documento SSÑ';
+export function hasSsnBadge(topic: TopicLike | null | undefined): boolean {
+  return hasSsnProtocolBadge(topic) || hasSsnOrdinarioBadge(topic);
+}
+
 export const TOPIC_STATUS_LABELS: Record<TopicProtocolStatus, string> = {
   local: 'Protocolo local con contenido',
+  flujo: 'Flujo local',
   checklist: 'Pauta de cotejo',
   none: 'Sin protocolo',
 };

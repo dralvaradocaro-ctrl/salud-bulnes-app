@@ -107,7 +107,7 @@ export default function AdminNewsUpdates() {
   return (
     <div className="min-h-screen bg-slate-50">
       <div className="sticky top-0 z-40 border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
+        <div className="mx-auto flex page-wide items-center justify-between px-4 py-3">
           <div className="flex items-center gap-3">
             <button
               type="button"
@@ -133,7 +133,7 @@ export default function AdminNewsUpdates() {
         </div>
       </div>
 
-      <div className="mx-auto grid max-w-5xl gap-5 px-4 py-6 lg:grid-cols-[0.9fr_1.1fr]">
+      <div className="mx-auto grid page-wide gap-5 px-4 py-6 lg:grid-cols-[0.9fr_1.1fr]">
         <form onSubmit={handleSubmit} className="space-y-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
           <div className="flex items-center justify-between">
             <div>

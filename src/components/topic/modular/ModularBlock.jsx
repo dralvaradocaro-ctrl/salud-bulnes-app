@@ -86,7 +86,7 @@ function ListLine({ text, tone, wide, renderInline }) {
 function Criteria({ block, tone, wide, renderInline }) {
   const groups = groupBySeparators(block.items || []);
   const count = groups.reduce((n, g) => n + g.items.length, 0);
-  const layout = wide && groups.length >= 2 ? 'grid gap-x-8 gap-y-5 sm:grid-cols-2' : 'space-y-5';
+  const layout = wide && groups.length >= 2 ? `grid gap-x-8 gap-y-5 sm:grid-cols-2 ${groups.length >= 3 ? '2xl:grid-cols-3' : ''}` : 'space-y-5';
   return (
     <ModuleCard icon={tone === 'red' ? AlertTriangle : ListChecks} tone={tone} title={block.title || 'Criterios'} description={block.content || block.description} meta={groups.length <= 1 && count > 0 ? `${count}` : null}>
       <div className={layout}>
@@ -126,7 +126,7 @@ function toSteps(items) {
 // Varios subgrupos en un bloque ancho van lado a lado: dos grupos en 2/3 + 1/3, tres o más en dos columnas.
 const groupsLayout = (wide, count) => {
   if (!wide || count < 2) return 'space-y-5';
-  return count === 2 ? 'grid gap-x-8 gap-y-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]' : 'grid gap-x-8 gap-y-5 sm:grid-cols-2';
+  return count === 2 ? 'grid gap-x-8 gap-y-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]' : 'grid gap-x-8 gap-y-5 sm:grid-cols-2 2xl:grid-cols-3';
 };
 
 function Flow({ block, tone, wide, renderInline }) {

@@ -497,7 +497,7 @@ export default function NRS2002Calculator({ onApplyResult }) {
           <p className="text-xs text-slate-600 mb-3">
             ¿Corresponde evaluación nutricional para este paciente? Si <strong>Sí</strong>, se aplica el tamizaje NRS-2002 a continuación. Si es una <strong>excepción</strong>, no corresponde aplicarlo.
           </p>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2 [&>button]:h-auto [&>button]:min-h-8 [&>button]:whitespace-normal [&>button]:py-1.5 [&>button]:text-left">
             <Button
               variant={nutritionalException === 'si' ? 'default' : 'outline'}
               size="sm"
@@ -528,7 +528,7 @@ export default function NRS2002Calculator({ onApplyResult }) {
         {/* Etapa 1: Muy alto riesgo por indicación médica (corta el protocolo) */}
         {paso === 1 && shouldShowMedicalHighRisk && (
         <div className={`rounded-xl p-5 border-2 ${medicalHighRisk === true ? 'bg-red-50 border-red-300' : 'bg-white border-slate-200'}`}>
-          <h4 className="font-bold text-slate-900 mb-3 flex items-center gap-2">
+          <h4 className="font-bold text-slate-900 mb-3 flex flex-wrap items-center gap-2">
             <span className="bg-red-600 text-white rounded-full w-6 h-6 flex items-center justify-center text-sm">0</span>
             Muy alto riesgo por indicación médica
             <span className="text-[10px] uppercase tracking-wide bg-red-100 text-red-800 px-1.5 py-0.5 rounded border border-red-300">Protocolo local · plazo 24-48 h</span>
@@ -537,7 +537,7 @@ export default function NRS2002Calculator({ onApplyResult }) {
             Si el clínico determina que el paciente tiene <strong>muy alto riesgo nutricional por indicación médica</strong>,
             se deriva a Nutrición en 24-48 horas hábiles y el resto del NRS-2002 no se aplica.
           </p>
-          <div className="flex gap-2 mb-3">
+          <div className="flex flex-wrap gap-2 mb-3 [&>button]:h-auto [&>button]:min-h-8 [&>button]:whitespace-normal [&>button]:py-1.5 [&>button]:text-left">
             <Button
               variant={medicalHighRisk === true ? 'default' : 'outline'}
               size="sm"

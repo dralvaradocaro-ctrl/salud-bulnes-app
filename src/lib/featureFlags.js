@@ -10,3 +10,14 @@ export const SITIO_RESTRINGIDO = true;
 //         con /VerificarCertificado desactivado.
 // true  → QR, código, registro y verificador como antes.
 export const CERTIFICADO_VERIFICACION = false;
+
+// true  → la inteligencia artificial queda solo en el buscador general.
+//         Agenda médica (Corregir/Sugerir IA), Visita PROA (Sugerencia),
+//         asistente cardiovascular e ingreso de recetas con IA desactivados.
+// false → IA habilitada en todos los módulos como antes.
+export const IA_SOLO_BUSCADOR = true;
+
+// false → la descripción no se muestra bajo el título en la ficha de cada
+//         protocolo (sigue en la base para tarjetas y buscador).
+// true  → se vuelve a mostrar como antes.
+export const DESCRIPCION_BAJO_TITULO = false;

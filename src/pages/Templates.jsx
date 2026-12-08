@@ -82,7 +82,7 @@ export default function Templates() {
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-violet-50">
       {/* Sticky Header */}
       <div className="sticky top-0 z-40 bg-white/80 backdrop-blur-xl border-b border-slate-200">
-        <div className="max-w-5xl mx-auto px-4 py-4">
+        <div className="page-wide mx-auto px-4 py-4">
           <div className="flex items-center gap-4 mb-4">
             <Button variant="ghost" size="icon" className="rounded-xl" onClick={goBack} title="Volver">
               <ChevronLeft className="h-5 w-5" />
@@ -96,7 +96,7 @@ export default function Templates() {
         </div>
       </div>
 
-      <div className="max-w-5xl mx-auto px-4 py-8">
+      <div className="page-wide mx-auto px-4 py-8">
         {/* Filtro por área */}
         <div className="mb-8 overflow-x-auto pb-2">
           <div className="flex gap-2 min-w-max">
@@ -129,7 +129,7 @@ export default function Templates() {
                 </div>
               </div>
 
-              <div className="grid gap-4 md:grid-cols-2">
+              <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
                 {group.items.map((item, index) => {
                   const tone = FORM_TONES[item.tone] || FORM_TONES.slate;
                   const cardInner = (

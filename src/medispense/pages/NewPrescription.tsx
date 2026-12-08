@@ -1,3 +1,4 @@
+import { IA_SOLO_BUSCADOR } from '@/lib/featureFlags';
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { format } from 'date-fns';
@@ -1150,8 +1151,8 @@ export default function NewPrescription() {
       <div className="grid lg:grid-cols-2 gap-6">
         {/* Left: AI Text and Search */}
         <div className="space-y-4">
-          {/* AI Text Input */}
-          <Card className="border-primary/50">
+          {/* AI Text Input (oculto con IA_SOLO_BUSCADOR) */}
+          {!IA_SOLO_BUSCADOR && <Card className="border-primary/50">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Sparkles className="h-5 w-5 text-primary" />
@@ -1187,7 +1188,7 @@ export default function NewPrescription() {
                 )}
               </Button>
             </CardContent>
-          </Card>
+          </Card>}
 
           {/* Manual Search */}
           <Card>

@@ -7,6 +7,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { motion } from 'framer-motion';
+import GesGuaranteesHelp from '@/components/ges/GesGuaranteesHelp';
 import GlobalSearch from '@/components/search/GlobalSearch';
 import { getTopicVisual } from '@/lib/topicVisuals';
 import { hasVisibleGuaranteeDays } from '@/lib/guarantees';
@@ -45,7 +46,7 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { isHiddenClinicalTool, isHiddenGesConstanciaTool } from '@/components/utils/hiddenContent';
 import { getProtocolValidityStatus } from '@/lib/protocolUtils';
-import { getTopicProtocolStatus, hasSsnProtocolBadge, hasMinsalOrdinarioBadge, hasSsnOrdinarioBadge } from '@/lib/topicStatus';
+import { getTopicProtocolStatus, hasMinsalOrdinarioBadge, hasSsnBadge, SSN_BADGE_LABEL } from '@/lib/topicStatus';
 import { filterLocallyAvailableMedications } from '@/lib/localArsenal';
 import { supabase } from '@/lib/supabase';
 import {
@@ -342,6 +343,7 @@ export default function Category() {
 
   const matchesTopicFilter = (topic) => {
     if (activeTopicFilter === 'local') return getTopicProtocolStatus(topic) === 'local';
+    if (activeTopicFilter === 'flujo') return getTopicProtocolStatus(topic) === 'flujo';
     if (activeTopicFilter === 'checklist') return getTopicProtocolStatus(topic) === 'checklist';
     if (activeTopicFilter === 'none') return getTopicProtocolStatus(topic) === 'none';
     if (activeTopicFilter === 'ges') return topic.clasificacion_ges === 'GES';
@@ -467,6 +469,7 @@ export default function Category() {
   });
 
   const localCount = topics.filter(t => getTopicProtocolStatus(t) === 'local').length;
+  const flowCount = topics.filter(t => getTopicProtocolStatus(t) === 'flujo').length;
   const checklistCount = topics.filter(t => getTopicProtocolStatus(t) === 'checklist').length;
   const noneCount = topics.filter(t => getTopicProtocolStatus(t) === 'none').length;
   const gesCount = topics.filter(t => t.clasificacion_ges === 'GES').length;
@@ -475,6 +478,7 @@ export default function Category() {
   const topicFilterOptions = [
     { value: 'all', count: topics.length, label: `Todos (${topics.length})` },
     { value: 'local', count: localCount, label: `Con protocolo local (${localCount})` },
+    { value: 'flujo', count: flowCount, label: `Flujos locales (${flowCount})` },
     // 'Pauta de cotejo' aplica solo a la categoría GES
     ...(isGesCategory ? [{ value: 'checklist', count: checklistCount, label: `Solo pauta de cotejo (${checklistCount})` }] : []),
     { value: 'none', count: noneCount, label: `Sin protocolo${isGesCategory ? ' ni pauta' : ''} (${noneCount})` },
@@ -629,8 +633,10 @@ export default function Category() {
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-blue-50">
       {/* Sticky Header */}
       <div className="sticky top-0 z-40 bg-white/80 backdrop-blur-xl border-b border-slate-200">
-        <div className="max-w-5xl mx-auto px-4 py-4">
-          <div className="flex items-center gap-4 mb-4">
+        <div className="page-wide mx-auto px-4 py-4">
+          {/* Desde lg el buscador comparte fila con el título: una franja menos en la cabecera fija. */}
+          <div className="lg:flex lg:items-center lg:gap-6">
+          <div className="flex items-center gap-4 mb-4 lg:mb-0 lg:min-w-0 lg:flex-1">
             <Link to={createPageUrl('Home')}>
               <Button variant="ghost" size="icon" className="rounded-xl">
                 <ChevronLeft className="h-5 w-5" />
@@ -641,14 +647,16 @@ export default function Category() {
               <p className="text-sm text-slate-500">{category?.description}</p>
             </div>
           </div>
-          <GlobalSearch />
+          <GlobalSearch className="lg:w-[min(44rem,50%)] lg:flex-none" />
+          </div>
         </div>
       </div>
 
-      <div className="max-w-5xl mx-auto px-4 py-6">
+      <div className="page-wide mx-auto px-4 py-6">
 
-        {/* Tab bar */}
-        <div className="flex gap-1 mb-6 bg-slate-100 p-1 rounded-2xl w-fit max-w-full overflow-x-auto [&>*]:shrink-0 [&>*]:whitespace-nowrap">
+        {/* Tab bar (+ ayuda de garantías en la categoría GES) */}
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex gap-1 bg-slate-100 p-1 rounded-2xl w-fit max-w-full overflow-x-auto [&>*]:shrink-0 [&>*]:whitespace-nowrap">
           {topics.length > 0 && (
             <button
               onClick={() => setActiveTab('topics')}
@@ -709,15 +717,17 @@ export default function Category() {
             Prescripción Inteligente
           </Link>
         </div>
+        {isGesCategory && <GesGuaranteesHelp topics={topics} />}
+        </div>
 
         {/* Topics Tab */}
         {activeTab === 'topics' && (
           <div>
             {shouldShowFilterPanel && (
-              <div className="mb-6 space-y-4 rounded-3xl border border-slate-200 bg-white p-4 shadow-sm">
+              <div className="mb-6 space-y-4 rounded-3xl border border-slate-200 bg-white p-4 shadow-sm lg:space-y-3 lg:px-5">
                 {shouldShowTopicFilters && (
-                  <div>
-                    <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400 mb-2">
+                  <div className="lg:grid lg:grid-cols-[12.5rem_minmax(0,1fr)] lg:items-start lg:gap-4">
+                    <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400 mb-2 lg:mb-0 lg:pt-3 lg:tracking-[0.12em] lg:leading-snug">
                       Filtro de contenido
                     </p>
                     <div className="flex flex-wrap gap-2">
@@ -739,8 +749,8 @@ export default function Category() {
                 )}
 
                 {shouldShowAreaFilters && (
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400 mb-2">
+                <div className="lg:grid lg:grid-cols-[12.5rem_minmax(0,1fr)] lg:items-start lg:gap-4">
+                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400 mb-2 lg:mb-0 lg:pt-3 lg:tracking-[0.12em] lg:leading-snug">
                     Filtrar por área o tema
                   </p>
                   <div className="flex flex-wrap gap-2">
@@ -774,7 +784,7 @@ export default function Category() {
             )}
 
             {loadingTopics ? (
-              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div className="grid md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-4">
                 {[1, 2, 3, 4, 5, 6].map(i => (
                   <div key={i} className="bg-white rounded-2xl p-6 animate-pulse">
                     <div className="w-14 h-14 bg-slate-200 rounded-2xl mb-4"></div>
@@ -796,7 +806,7 @@ export default function Category() {
                         <div className="flex-1 h-px bg-gradient-to-l from-slate-200 to-transparent"></div>
                       </div>
                     )}
-                    <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div className="grid md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-4">
                       {groupedTopics[subcategory].map((topic, index) => {
                         const topicVisual = getTopicVisual(topic);
                         const TopicIcon = topicVisual.icon;
@@ -811,7 +821,7 @@ export default function Category() {
                               to={createPageUrl(`TopicDetail?id=${topic.id}`)}
                               state={{ fromCategoryUrl: `${window.location.pathname}${window.location.search}` }}
                               onClick={saveCategoryReturnPoint}
-                              className={`group block bg-white rounded-2xl p-6 border transition-all h-full ${
+                              className={`group block bg-white rounded-2xl p-6 lg:p-5 border transition-all h-full ${
                                 (topic.tipo_contenido || []).includes('flujo_local')
                                   ? 'border-sky-100 hover:border-sky-300 hover:shadow-xl ring-2 ring-sky-50'
                                   : topic.has_local_protocol
@@ -823,8 +833,9 @@ export default function Category() {
                                       : 'border-slate-100 hover:border-blue-200 hover:shadow-xl'
                               }`}
                             >
-                              <div className="flex flex-col h-full">
-                                <div className={`p-3 ${topicVisual.bg} rounded-2xl w-fit mb-4 ring-1 ${topicVisual.ring} group-hover:scale-110 transition-transform`}>
+                              {/* Desde lg el ícono va al costado del título: tarjetas más bajas, más temas por pantalla. */}
+                              <div className="flex flex-col h-full lg:grid lg:grid-cols-[auto_minmax(0,1fr)] lg:grid-rows-[1fr_auto] lg:gap-x-4">
+                                <div className={`p-3 ${topicVisual.bg} rounded-2xl w-fit mb-4 lg:mb-0 lg:row-span-2 lg:self-start ring-1 ${topicVisual.ring} group-hover:scale-110 transition-transform`}>
                                   <TopicIcon className={`h-7 w-7 ${topicVisual.text}`} />
                                 </div>
                                 <div className="flex-1">
@@ -834,7 +845,7 @@ export default function Category() {
                                     {topic.name}
                                   </h3>
                                   <div className="flex flex-wrap gap-1.5 mb-3">
-                                    {(topic.tipo_contenido || []).includes('protocolo') && !topic.has_local_protocol && !hasMinsalOrdinarioBadge(topic) && !hasSsnOrdinarioBadge(topic) && (
+                                    {(topic.tipo_contenido || []).includes('protocolo') && !topic.has_local_protocol && !hasMinsalOrdinarioBadge(topic) && !hasSsnBadge(topic) && (
                                       <Badge className="bg-green-100 text-green-700 border-green-200 text-xs">Protocolo</Badge>
                                     )}
                                     {(topic.tipo_contenido || []).includes('contenido_medico') && (
@@ -859,19 +870,14 @@ export default function Category() {
                                         Protocolo Local
                                       </Badge>
                                     )}
-                                    {hasSsnProtocolBadge(topic) && (
+                                    {hasSsnBadge(topic) && (
                                       <Badge className="bg-cyan-50 text-cyan-700 border-cyan-200 flex items-center gap-1 text-xs font-semibold">
-                                        Protocolo SSÑ
+                                        {SSN_BADGE_LABEL}
                                       </Badge>
                                     )}
                                     {hasMinsalOrdinarioBadge(topic) && (
                                       <Badge className="bg-indigo-50 text-indigo-700 border-indigo-200 flex items-center gap-1 text-xs font-semibold">
                                         Ordinario MINSAL
-                                      </Badge>
-                                    )}
-                                    {hasSsnOrdinarioBadge(topic) && (
-                                      <Badge className="bg-cyan-50 text-cyan-700 border-cyan-200 flex items-center gap-1 text-xs font-semibold">
-                                        Ordinario SSÑ
                                       </Badge>
                                     )}
                                     {getTopicProtocolStatus(topic) === 'checklist' && (
@@ -921,7 +927,7 @@ export default function Category() {
                                     </p>
                                   )}
                                 </div>
-                                <div className={`flex items-center text-xs font-semibold mt-4 group-hover:gap-2 transition-all ${
+                                <div className={`flex items-center text-xs font-semibold mt-4 lg:mt-3 lg:col-start-2 group-hover:gap-2 transition-all ${
                                   (topic.tipo_contenido || []).includes('flujo_local') ? 'text-sky-600'
                                   : (topic.tipo_contenido || []).includes('protocolo') ? 'text-green-600'
                                   : (topic.tipo_contenido || []).includes('herramienta_clinica') ? 'text-purple-600'
@@ -968,7 +974,7 @@ export default function Category() {
                     <span className="ml-auto rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-500">{visibleTools.length}</span>
                   </div>
                 )}
-                <div className="grid md:grid-cols-2 gap-4">
+                <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-4">
             {visibleTools.map((tool, index) => {
               const isExternal = tool.reference_url && tool.reference_url.startsWith('http');
               const isInternal = tool.reference_url && !isExternal;
@@ -1054,7 +1060,7 @@ export default function Category() {
                           </div>
                           <span className="ml-auto rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-500">{section.calcs.length}</span>
                         </div>
-                        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
                           {section.calcs.map(calc => <CalcCard key={calc.id} calc={calc} tone={section.tone} index={counter++} />)}
                         </div>
                       </section>
@@ -1105,7 +1111,7 @@ export default function Category() {
                         {section.forms.length}
                       </span>
                     </div>
-                    <div className="grid items-start gap-3 sm:grid-cols-2">
+                    <div className="grid items-start gap-3 sm:grid-cols-2 xl:grid-cols-3">
                       {section.forms.map(form => (
                         <FormCard
                           key={form.key}
@@ -1127,7 +1133,7 @@ export default function Category() {
         })()}
 
         {activeTab === 'gestiones' && hasPolicinico && (
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             <Link
               to={createPageUrl(`GestionCardiovascular?categoryId=${encodeURIComponent(categoryId)}`)}
               className="group rounded-2xl border border-teal-200 bg-teal-50/80 p-5 transition-all hover:border-teal-400 hover:shadow-md"
@@ -1190,7 +1196,7 @@ export default function Category() {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.22 }}
-                className="grid md:grid-cols-2 gap-4"
+                className="grid md:grid-cols-2 xl:grid-cols-3 gap-4"
               >
                 <Link to={createPageUrl('GestionPROA')} className="group block">
                   <div className="h-full rounded-2xl border border-teal-200 bg-teal-50/80 p-5 transition-all hover:border-teal-300 hover:bg-teal-50 hover:shadow-md">
@@ -1319,7 +1325,7 @@ export default function Category() {
                     <p className="text-sm text-slate-500">No se encontraron medicamentos con ese filtro.</p>
                   </div>
                 ) : (
-                  <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-3">
+                  <div className="grid md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3">
                     {filteredMedications.slice(0, 18).map((med) => {
                       const cleanRestrictions = (med.restrictions || '').replace(SSN2026_TAG, '').trim();
                       const isSsn2026 = (med.restrictions || '').includes(SSN2026_TAG);
