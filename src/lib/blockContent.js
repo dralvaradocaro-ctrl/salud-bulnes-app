@@ -29,7 +29,8 @@ export function toSentenceCase(text) {
     const out = isShouted(word) || (single && !first) ? word.toLowerCase() : word;
     if (first) { first = false; return ACRONYMS.has(out) ? out : out.charAt(0).toUpperCase() + out.slice(1); }
     return out;
-  });
+  // Con viñeta de letra o número delante ("A) …", "2. …"), la mayúscula va en la primera palabra real.
+  }).replace(/^([A-Za-z0-9]{1,2}[).]\s+)(\p{Ll})/u, (_, lead, ch) => lead + ch.toUpperCase());
 }
 
 // "+4 Combativo", "−1 a −3 Estimulación", "0 Alerta" → { code, rest }. Para escalas cuyos ítems ya traen su puntaje.

@@ -59,7 +59,9 @@ function ListLine({ text, tone, wide, renderInline }) {
     );
   }
 
-  const pair = parseKeyValue(main);
+  const parsed = parseKeyValue(main);
+  // El valor va en su propia línea o columna: empieza con mayúscula aunque en el texto siga a ":".
+  const pair = parsed && { ...parsed, value: parsed.value.replace(/^\p{Ll}/u, c => c.toUpperCase()) };
   return (
     <li className="py-1">
       {pair ? (
@@ -86,7 +88,11 @@ function ListLine({ text, tone, wide, renderInline }) {
 function Criteria({ block, tone, wide, renderInline }) {
   const groups = groupBySeparators(block.items || []);
   const count = groups.reduce((n, g) => n + g.items.length, 0);
-  const layout = wide && groups.length >= 2 ? `grid gap-x-8 gap-y-5 sm:grid-cols-2 ${groups.length >= 3 ? '2xl:grid-cols-3' : ''}` : 'space-y-5';
+  // Varios grupos: columnas que se equilibran por altura (no filas), para que un grupo corto
+  // junto a uno largo no deje un hueco. Cada grupo queda entero en su columna.
+  const layout = wide && groups.length >= 2
+    ? `gap-x-8 sm:columns-2 ${groups.length >= 3 ? '2xl:columns-3' : ''} [&>*]:mb-5 [&>*]:break-inside-avoid`
+    : 'space-y-5';
   return (
     <ModuleCard icon={tone === 'red' ? AlertTriangle : ListChecks} tone={tone} title={block.title || 'Criterios'} description={block.content || block.description} meta={groups.length <= 1 && count > 0 ? `${count}` : null}>
       <div className={layout}>
@@ -123,10 +129,10 @@ function toSteps(items) {
   return steps;
 }
 
-// Varios subgrupos en un bloque ancho van lado a lado: dos grupos en 2/3 + 1/3, tres o más en dos columnas.
+// Varios subgrupos en un bloque ancho van lado a lado: dos grupos en 2/3 + 1/3; tres o más en columnas equilibradas por altura.
 const groupsLayout = (wide, count) => {
   if (!wide || count < 2) return 'space-y-5';
-  return count === 2 ? 'grid gap-x-8 gap-y-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]' : 'grid gap-x-8 gap-y-5 sm:grid-cols-2 2xl:grid-cols-3';
+  return count === 2 ? 'grid gap-x-8 gap-y-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]' : 'gap-x-8 sm:columns-2 2xl:columns-3 [&>*]:mb-5 [&>*]:break-inside-avoid';
 };
 
 function Flow({ block, tone, wide, renderInline }) {

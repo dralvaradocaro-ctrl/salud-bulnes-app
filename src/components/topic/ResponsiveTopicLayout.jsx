@@ -1,4 +1,5 @@
 import { protocolBlockAnchor } from '@/lib/protocolContent';
+import { GOTO_BLOCK_EVENT, highlightInElement, clearDocHighlights } from '@/lib/docSearch';
 import MedicationCard from './MedicationCard';
 import ArsenalMatch from './ArsenalMatch';
 import { Component, useState, useEffect, useRef } from 'react';
@@ -1360,11 +1361,51 @@ export default function ResponsiveTopicLayout({ blocks = [], layoutMode = 'auto'
   const hasSubtabs = subtabValues.length > 0;
   const [activeSubtab, setActiveSubtab] = useState(null);
   // Reset subtab al primero al cambiar de tab
+  // Subpestaña pedida por el buscador del documento: se respeta en vez de volver a la primera.
+  const pendingSubtabRef = useRef(null);
   useEffect(() => {
-    if (hasSubtabs) setActiveSubtab(subtabValues[0]);
+    const requested = pendingSubtabRef.current;
+    pendingSubtabRef.current = null;
+    if (hasSubtabs) setActiveSubtab(requested && subtabValues.includes(requested) ? requested : subtabValues[0]);
     else setActiveSubtab(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeTab, hasSubtabs, subtabValues.join('|')]);
+
+  // "Buscar en documento": abre la pestaña del bloque, lo lleva a la vista y resalta las coincidencias.
+  const gotoStateRef = useRef({});
+  gotoStateRef.current = { safeBlocks, activeTab, activeSubtab, hasTabs };
+  useEffect(() => {
+    const onGoto = (event) => {
+      const { block: target, query } = event.detail || {};
+      const { safeBlocks: list, activeTab: tab, activeSubtab: subtab, hasTabs: tabbed } = gotoStateRef.current;
+      const block = list.find(b => b === target)
+        || (target?.id && list.find(b => b.id === target.id))
+        || list.find(b => b.type === target?.type && b.title === target?.title && b.tab === target?.tab);
+      if (!block) return;
+      if (tabbed && block.tab && block.tab !== tab) {
+        pendingSubtabRef.current = block.subtab || null;
+        setActiveTab(block.tab);
+      } else if (block.subtab && block.subtab !== subtab) {
+        setActiveSubtab(block.subtab);
+      }
+      const anchor = protocolBlockAnchor(block, list.indexOf(block));
+      let tries = 0;
+      const reveal = () => {
+        const section = document.getElementById(anchor);
+        if (!section) { if (tries++ < 30) requestAnimationFrame(reveal); return; }
+        const ranges = highlightInElement(section, query || '');
+        const headerH = document.querySelector('[data-sticky-header]')?.getBoundingClientRect().height || 0;
+        const box = (ranges[0] || section).getBoundingClientRect();
+        const top = window.scrollY + box.top - headerH - (ranges[0] ? Math.min(window.innerHeight * 0.3, 220) : 120);
+        window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+        section.classList.add('doc-search-flash');
+        window.setTimeout(() => section.classList.remove('doc-search-flash'), 1600);
+      };
+      requestAnimationFrame(reveal);
+    };
+    window.addEventListener(GOTO_BLOCK_EVENT, onGoto);
+    return () => { window.removeEventListener(GOTO_BLOCK_EVENT, onGoto); clearDocHighlights(); };
+  }, []);
 
   useEffect(() => {
     if (!hasTabs || !activeTab) return;

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronLeft, Clock, FileText, ScrollText } from 'lucide-react';
 import { createPageUrl } from '@/utils';
-import GlobalSearch from '@/components/search/GlobalSearch';
+import ScopedSearch from '@/components/search/ScopedSearch';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { TONES } from './tones';
 import GlasgowModule from './GlasgowModule';
@@ -31,20 +31,20 @@ export default function ModularTopicView({
   showGlasgow = false,
   pdfUrl,
   onBack,
-  onUseClassic,
+  // onUseClassic: el selector de vista clásica está oculto; la vista sigue disponible con ?vista=clasica.
   children,
 }) {
   const validity = VALIDITY_CHIP[validityStatus];
   const showFicha = hasFichaContent(topic) || pdfUrl || documentBlocks.length > 0;
   // Al usar el buscador se ensancha y las acciones de la derecha se pliegan, con la misma curva suave.
   const [searching, setSearching] = useState(false);
-  // El buscador no se mueve: su borde izquierdo queda fijo y se alarga sobre las acciones, que solo se desvanecen.
-  const EASE = 'duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none';
-  const fold = `transition-opacity ${EASE} ${searching ? 'pointer-events-none opacity-0' : 'opacity-100'}`;
+  // Respuesta inmediata: el ancho cambia en 200 ms con salida rápida y las acciones se apagan en 120 ms.
+  const EASE = 'duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none';
+  const fold = `transition-opacity duration-[120ms] ease-out motion-reduce:transition-none ${searching ? 'pointer-events-none opacity-0' : 'opacity-100'}`;
 
   return (
     <div className="min-h-screen bg-slate-100 text-slate-900">
-      <header data-sticky-header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
+      <header data-sticky-header className="sticky top-0 z-40 border-b border-slate-200 bg-white">
         <div className="mx-auto flex h-14 page-wide items-center gap-2 px-4">
           <button type="button" onClick={onBack} aria-label="Volver" className="flex h-10 w-10 flex-none items-center justify-center rounded-xl text-slate-900 hover:bg-slate-100">
             <ChevronLeft className="h-5 w-5" aria-hidden="true" />
@@ -58,15 +58,6 @@ export default function ModularTopicView({
           <p className="min-w-0 flex-1 truncate text-[15px] font-semibold md:hidden">{topic.name}</p>
           {!category && <span className="hidden flex-1 md:block" />}
           <div className="relative flex flex-none items-center gap-2">
-          <span aria-hidden="true" className="hidden w-44 flex-none md:block lg:w-52" />
-          <div className={`absolute inset-y-0 left-0 z-10 hidden items-center transition-[width] ${EASE} md:flex ${searching ? 'w-full' : 'w-44 lg:w-52'}`}>
-            <GlobalSearch compact onActiveChange={setSearching} className="w-full" />
-          </div>
-          <div className={`hidden flex-none sm:block ${fold}`} aria-hidden={searching || undefined}>
-            <button type="button" onClick={onUseClassic} tabIndex={searching ? -1 : undefined} className="h-9 whitespace-nowrap rounded-xl px-3 text-sm font-semibold text-slate-600 hover:bg-slate-100">
-              Vista clásica
-            </button>
-          </div>
           {showFicha && (
             <div className={`flex-none ${fold}`} aria-hidden={searching || undefined}>
             <Sheet>
@@ -97,6 +88,11 @@ export default function ModularTopicView({
               </a>
             </div>
           )}
+          {/* Buscador al final, en el borde: al activarse se abre hacia la izquierda sobre las acciones. */}
+          <span aria-hidden="true" className="hidden w-44 flex-none md:block lg:w-52" />
+          <div className={`absolute inset-y-0 right-0 z-10 hidden items-center transition-[width] will-change-[width] ${EASE} md:flex ${searching ? 'w-full min-w-[30rem] bg-white' : 'w-44 lg:w-52'}`}>
+            <ScopedSearch compact blocks={topic.content_blocks} onActiveChange={setSearching} className="w-full" />
+          </div>
           </div>
         </div>
       </header>
@@ -147,7 +143,7 @@ export default function ModularTopicView({
             </ul>
           )}
 
-          <GlobalSearch className="mt-4 md:hidden" />
+          <ScopedSearch blocks={topic.content_blocks} className="mt-4 md:hidden" />
         </div>
       </section>
 
@@ -175,9 +171,6 @@ export default function ModularTopicView({
           </div>
         )}
         {children}
-        <button type="button" onClick={onUseClassic} className="w-full rounded-xl border border-slate-300 bg-white py-3 text-sm font-semibold text-slate-700 sm:hidden">
-          Volver a la vista clásica
-        </button>
       </main>
     </div>
   );

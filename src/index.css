@@ -684,3 +684,8 @@
 @media (min-width: 1024px) { .page-wide { padding-left: 2rem; padding-right: 2rem; } }
 /* Desde xl el índice lateral fijo (SideSectionIndex, left-5) ocupa ~55 px: el margen lo deja libre. */
 @media (min-width: 1280px) { .page-wide { padding-left: 4rem; padding-right: 4rem; } }
+
+/* Buscar en documento: coincidencias resaltadas y destello breve del bloque encontrado. */
+::highlight(doc-search) { background-color: #fde68a; color: #0f172a; }
+.doc-search-flash { border-radius: 1rem; box-shadow: 0 0 0 3px rgb(59 130 246 / 0.45); transition: box-shadow 600ms ease-out; }
+@media (prefers-reduced-motion: reduce) { .doc-search-flash { transition: none; } }

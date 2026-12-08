@@ -107,3 +107,8 @@ test('packRowsWide: tres angostos en una fila en pantallas anchas', () => {
   assert.deepEqual(packRowsWide(['wide', 'narrow', 'full']), [8, 4, 12]);
   assert.deepEqual(packRowsWide(['narrow', 'narrow', 'wide']), [6, 6, 12]);
 });
+
+test('toSentenceCase: viñeta de letra conserva la mayúscula de la primera palabra', () => {
+  assert.equal(toSentenceCase('A) COMPLEJIDAD CLÍNICA'), 'A) Complejidad clínica');
+  assert.equal(toSentenceCase('D) VIOLENCIA Y VULNERACIÓN DE DERECHOS'), 'D) Violencia y vulneración de derechos');
+});

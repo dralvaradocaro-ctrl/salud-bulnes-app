@@ -50,8 +50,8 @@ Si no hay nada relevante, devuelve [].`;
 }
 
 // compact: versión baja para barras de encabezado. onActiveChange avisa cuando el buscador se abre o se cierra.
-export default function GlobalSearch({ className = "", autoFocus = false, compact = false, onActiveChange }) {
-  const [query, setQuery] = useState('');
+export default function GlobalSearch({ className = "", autoFocus = false, compact = false, onActiveChange, initialQuery = '', onQueryChange }) {
+  const [query, setQuery] = useState(initialQuery);
   const [results, setResults] = useState([]);
   const [aiResults, setAiResults] = useState([]);
   const [isOpen, setIsOpen] = useState(false);
@@ -175,7 +175,13 @@ export default function GlobalSearch({ className = "", autoFocus = false, compac
   const hasAnyResults = results.length > 0 || aiResults.length > 0;
   const showAiSection = !isAiLoading && aiResults.length > 0;
   const showDropdown = isOpen && query.length >= 2;
-  useEffect(() => { onActiveChange?.(isOpen); }, [isOpen]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Avisa al abrir o cerrar; al montarse cerrado no avisa, para no plegar la barra al cambiar de alcance.
+  const reportedRef = useRef(false);
+  useEffect(() => {
+    if (!reportedRef.current && !isOpen) return;
+    reportedRef.current = true;
+    onActiveChange?.(isOpen);
+  }, [isOpen]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <div ref={containerRef} className={`relative ${className}`}>
@@ -188,9 +194,10 @@ export default function GlobalSearch({ className = "", autoFocus = false, compac
           value={query}
           onChange={(e) => {
             setQuery(e.target.value);
+            onQueryChange?.(e.target.value);
             setIsOpen(true);
           }}
-          onFocus={() => setIsOpen(true)}
+          onFocus={() => { setIsOpen(true); loadData().catch(() => {}); }}
           onBlur={() => { if (!query) setIsOpen(false); }}
           autoFocus={autoFocus}
           className={compact
@@ -199,8 +206,12 @@ export default function GlobalSearch({ className = "", autoFocus = false, compac
         />
         {query && (
           <button
+            type="button"
+            aria-label="Borrar búsqueda"
+            onMouseDown={(e) => e.preventDefault()}
             onClick={() => {
               setQuery('');
+              onQueryChange?.('');
               setResults([]);
               setAiResults([]);
               inputRef.current?.focus();
