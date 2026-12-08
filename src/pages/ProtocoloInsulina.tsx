@@ -207,11 +207,18 @@ const ProtocoloInsulina = () => {
         <main className="page-wide mx-auto px-4 sm:px-6 py-8">
           <Card className="p-6 sm:p-8 shadow-xl">
             <Tabs value={activeTab} onValueChange={setActiveTab}>
-              <TabsList className="grid w-full grid-cols-4 mb-8 print:hidden">
-                <TabsTrigger value="1">1. Demografía</TabsTrigger>
-                <TabsTrigger value="2" disabled={!tab1Complete}>2. Clínica</TabsTrigger>
-                <TabsTrigger value="3" disabled={!tab1Complete}>3. Metabolismo</TabsTrigger>
-                <TabsTrigger value="4" disabled={!tab1Complete || !tab3Complete}>4. Resultado</TabsTrigger>
+              {/* En celular cada paso muestra su número y solo el activo agrega el nombre, para que no se monten. */}
+              <TabsList className="mb-5 flex w-full sm:mb-8 sm:grid sm:grid-cols-4 print:hidden">
+                {[
+                  { value: '1', label: 'Demografía', disabled: false },
+                  { value: '2', label: 'Clínica', disabled: !tab1Complete },
+                  { value: '3', label: 'Metabolismo', disabled: !tab1Complete },
+                  { value: '4', label: 'Resultado', disabled: !tab1Complete || !tab3Complete },
+                ].map(step => (
+                  <TabsTrigger key={step.value} value={step.value} disabled={step.disabled} aria-label={`${step.value}. ${step.label}`} className="group min-w-0 flex-1 px-2 data-[state=active]:flex-[2.6] sm:px-3">
+                    {step.value}.<span className="ml-1 hidden group-data-[state=active]:inline sm:inline">{step.label}</span>
+                  </TabsTrigger>
+                ))}
               </TabsList>
 
               <TabsContent value="1">
