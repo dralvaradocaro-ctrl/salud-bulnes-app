@@ -120,7 +120,7 @@ export function RecetaMedica({ derivacion = false }) {
   };
   return <div className="min-h-screen bg-slate-50 pb-16 text-slate-900">
     <DocumentoHeader medico={medico} pagina={derivacion ? 'DerivacionProfesionales' : 'RecetaMedica'} onBorrarContenido={() => { setReceta(borrarContenidoReceta); setPdfUrl(''); setBusqueda(''); setPlantillaKine(''); setSesionesKine(''); setDetalleKine(''); setPatologia(''); setProfesional('Kinesiólogo/a'); setModo('catalogo'); }} onNuevo={() => { if (window.confirm('¿Limpiar los datos y comenzar con un nuevo paciente?')) { limpiarPacienteDocumentos(); general?.actualizar({ nombre: '', rut: '' }); setReceta({ ...nuevaReceta(), medico, firma: receta.firma }); setPdfUrl(''); setBusqueda(''); setPlantillaKine(''); setSesionesKine(''); setDetalleKine(''); setPatologia(''); setProfesional('Kinesiólogo/a'); } }} />
-    <main className="mx-auto grid max-w-7xl gap-6 px-4 py-6 lg:grid-cols-[1.1fr_1fr]">
+    <main className="page-wide grid gap-6 py-6 lg:grid-cols-[1.1fr_1fr]">
       <DatosMedico medico={medico} onChange={v => cambiar('medico', v)} firma={receta.firma} onFirma={v => cambiar('firma', v)} />
       <div className="min-w-0 space-y-5">
       <DatosPaciente completo={datosListos}>

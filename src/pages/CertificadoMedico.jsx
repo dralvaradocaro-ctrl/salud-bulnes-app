@@ -196,7 +196,7 @@ function CertificadoMedico() {
     <div className="min-h-screen bg-slate-50 pb-24">
       <DocumentoHeader medico={medico} pagina="CertificadoMedico" onNuevo={nuevoCertificado} />
 
-      <main className="mx-auto grid max-w-7xl gap-6 px-4 py-6 lg:grid-cols-[1.1fr_1fr]">
+      <main className="page-wide grid gap-6 py-6 lg:grid-cols-[1.1fr_1fr]">
         <DatosMedico medico={medico} onChange={setMedico} firma={incluirFirmaElectronica} onFirma={setIncluirFirmaElectronica} />
         <div className="min-w-0 space-y-5">
           <DatosPaciente completo={datosListos}>

@@ -235,7 +235,7 @@ export default function SolicitudFarmacoRestringido() {
 
       {/* Toolbar */}
       <div className="farm-screen-only sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200">
-        <div className="max-w-4xl mx-auto px-4 py-3 flex items-center gap-3">
+        <div className="page-wide py-3 flex items-center gap-3">
           <Button variant="ghost" size="icon" className="rounded-xl" onClick={goBack} title="Volver">
             <ChevronLeft className="h-5 w-5" />
           </Button>
@@ -259,7 +259,7 @@ export default function SolicitudFarmacoRestringido() {
 
       {/* Panel de datos previos */}
       {!showPreview && (
-        <div className="farm-screen-only max-w-4xl mx-auto px-4 mt-4 pb-12">
+        <div className="farm-screen-only page-wide mt-4 pb-12">
           <div className="rounded-2xl border border-amber-200 bg-amber-50/40 p-4">
             <div className="mb-3">
               <h2 className="text-sm font-bold text-slate-900">Datos del paciente y solicitud</h2>

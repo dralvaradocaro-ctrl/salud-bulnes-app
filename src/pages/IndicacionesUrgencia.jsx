@@ -568,7 +568,7 @@ function IndicacionesUrgencia() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-rose-50">
       <div className="sticky top-0 z-40 border-b border-slate-200 bg-white/85 backdrop-blur-xl">
-        <div className="mx-auto max-w-6xl px-4 py-4">
+        <div className="page-wide py-4">
           <div className="mb-4 flex items-center gap-3">
             <Button variant="ghost" size="icon" className="rounded-xl" onClick={goBack} title="Volver">
               <ChevronLeft className="h-5 w-5" />
@@ -589,7 +589,7 @@ function IndicacionesUrgencia() {
         </div>
       </div>
 
-      <main className="mx-auto max-w-6xl px-4 py-6 pb-28">
+      <main className="page-wide py-6 pb-28">
         <div className="mb-5 flex flex-wrap items-center gap-2">
           <span className="inline-flex items-center gap-2 rounded-full border border-rose-200 bg-rose-50 px-3 py-1 text-sm font-semibold text-rose-700">
             <ShieldPlus className="h-4 w-4" />

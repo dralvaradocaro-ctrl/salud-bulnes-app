@@ -506,7 +506,7 @@ export default function FormularioIRAGrave() {
 
       {/* ── Toolbar (solo pantalla) ─────────────────────────────────── */}
       <div className="ira-screen-only sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200">
-        <div className="max-w-4xl mx-auto px-4 py-3 flex items-center gap-3">
+        <div className="page-wide py-3 flex items-center gap-3">
           <Button variant="ghost" size="icon" className="rounded-xl" onClick={goBack} title="Volver">
             <ChevronLeft className="h-5 w-5" />
           </Button>
@@ -532,7 +532,7 @@ export default function FormularioIRAGrave() {
 
       {/* ── Panel "Datos previos" (solo pantalla, sólo si no se generó) ─ */}
       {!showPreview && (
-      <div className="ira-screen-only max-w-4xl mx-auto px-4 mt-4 pb-12">
+      <div className="ira-screen-only page-wide mt-4 pb-12">
         <div className="rounded-2xl border border-blue-200 bg-blue-50/40 p-4">
           <div className="flex items-center justify-between gap-3 mb-3">
             <div>

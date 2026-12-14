@@ -564,7 +564,7 @@ export default function InformeBiomedico() {
 
         {/* Navbar */}
         <div className="sticky top-0 z-40 border-b border-slate-200 bg-white/90 backdrop-blur">
-          <div className="mx-auto flex max-w-3xl items-center gap-3 px-4 py-3">
+          <div className="page-wide flex items-center gap-3 py-3">
             <Button variant="ghost" size="icon" className="rounded-xl" onClick={() => window.history.back()}>
               <ChevronLeft className="h-5 w-5" />
             </Button>
@@ -584,7 +584,7 @@ export default function InformeBiomedico() {
         </div>
 
         {/* Aviso de impresión */}
-        <div className="mx-auto max-w-3xl px-4 pt-4">
+        <div className="page-wide pt-4">
           <div className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4">
             <AlertCircle className="h-5 w-5 text-amber-600 flex-shrink-0 mt-0.5" />
             <p className="text-sm text-amber-800">
@@ -594,7 +594,7 @@ export default function InformeBiomedico() {
           </div>
         </div>
 
-        <div className="mx-auto max-w-3xl space-y-4 px-4 py-4">
+        <div className="page-wide grid items-start gap-4 py-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)] xl:grid-rows-[auto_1fr]">
 
           {/* I. Datos del usuario */}
           <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
@@ -616,7 +616,7 @@ export default function InformeBiomedico() {
           </div>
 
           {/* II. Antecedentes */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm xl:col-start-2 xl:row-span-2 xl:row-start-1">
             <SectionHead label="II. Antecedentes biomédicos y funcionales" />
 
             <div className="mb-4">
@@ -701,7 +701,6 @@ export default function InformeBiomedico() {
               </div>
             </div>
           </div>
-
           {/* III y IV. Profesional */}
           <div className="rounded-2xl border border-blue-200 bg-blue-50 p-5 shadow-sm">
             <SectionHead label="III y IV. Profesional informante / Tratante en la red" />

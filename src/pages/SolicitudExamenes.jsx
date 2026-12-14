@@ -346,7 +346,7 @@ export default function SolicitudExamenes() {
 
       {/* ── Navbar (screen only) ── */}
       <div className="sticky top-0 z-40 border-b border-slate-200 bg-white/90 backdrop-blur print:hidden">
-        <div className="mx-auto flex max-w-5xl items-center gap-3 px-4 py-3">
+        <div className="page-wide flex items-center gap-3 py-3">
           <Button variant="ghost" size="icon" className="rounded-xl" onClick={goBack} title="Volver">
             <ChevronLeft className="h-5 w-5" />
           </Button>
@@ -372,7 +372,7 @@ export default function SolicitudExamenes() {
       {/* ══════════════════════════════════════════════════
           VISTA PANTALLA
       ══════════════════════════════════════════════════ */}
-      <div className="mx-auto max-w-5xl space-y-4 px-4 py-6 print:hidden">
+      <div className="page-wide space-y-4 py-6 print:hidden">
 
         {/* Datos del paciente */}
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
@@ -495,14 +495,14 @@ export default function SolicitudExamenes() {
                   <h3 className="text-xs font-bold uppercase tracking-widest text-slate-500">{section.title}</h3>
                   {section.note && <span className="ml-3 text-[10px] italic text-slate-400">{section.note}</span>}
                 </div>
-                <div className="divide-y divide-slate-50">
+                <div className="grid gap-x-2 px-2 py-1.5 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
                   {section.exams.map(exam => {
                     const key = exam.code || exam.name;
                     const isSel = selected.has(key);
                     return (
                       <label
                         key={key}
-                        className={`flex cursor-pointer items-center gap-3 px-5 py-2.5 transition-colors hover:bg-slate-50 ${isSel ? 'bg-blue-50' : ''}`}
+                        className={`flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 transition-colors hover:bg-slate-50 ${isSel ? 'bg-blue-50' : ''}`}
                       >
                         <input
                           type="checkbox"

@@ -458,7 +458,7 @@ export default function NotaEvolucion() {
       </Dialog>
 
       <header className="no-print sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3">
+        <div className="page-wide flex items-center justify-between gap-3 py-3">
           <div className="flex items-center gap-3">
             <Button variant="ghost" size="icon" className="rounded-xl" onClick={goBack} title="Volver">
               <ChevronLeft className="h-5 w-5" />
@@ -485,8 +485,8 @@ export default function NotaEvolucion() {
         </div>
       </header>
 
-      <main className="evolution-editor no-print mx-auto max-w-4xl space-y-5 px-4 py-6">
-        <section className="flex flex-col gap-3 rounded-2xl border border-slate-300 bg-slate-800 p-4 text-white shadow-sm sm:flex-row sm:items-center sm:justify-between">
+      <main className="evolution-editor no-print page-wide grid items-start gap-5 py-6 xl:grid-cols-2">
+        <section className="flex flex-col gap-3 rounded-2xl border border-slate-300 bg-slate-800 p-4 text-white shadow-sm sm:flex-row sm:items-center sm:justify-between xl:col-span-2">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-slate-300">Ubicación seleccionada</p>
             <p className="mt-1 text-lg font-bold">{form.servicio} · Cama {form.cama}</p>
@@ -496,7 +496,7 @@ export default function NotaEvolucion() {
           </Button>
         </section>
 
-        <section aria-label="Opciones de la nota" className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
+        <section aria-label="Opciones de la nota" className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm xl:col-span-2">
           <div className="grid gap-2 sm:grid-cols-2">
             {[
               ['esVisitaServicio', 'Visita de servicio'],

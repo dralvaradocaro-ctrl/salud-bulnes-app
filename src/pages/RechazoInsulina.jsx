@@ -79,11 +79,11 @@ function RechazoInsulina() {
     finally { setGenerando(false); }
   };
   return <div className="min-h-screen bg-slate-50 pb-12 text-slate-900">
-    <header className="border-b bg-white"><div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 p-4">
+    <header className="border-b bg-white"><div className="page-wide flex flex-wrap items-center justify-between gap-3 py-4">
       <div><Link className="text-sm text-blue-700 hover:underline" to="/Templates">Documentos clínicos</Link><h1 className="text-xl font-bold">Rechazo de insulinoterapia</h1><p className="text-sm text-slate-500">Policlínico · PSCV Bulnes</p></div>
       <Button variant="outline" onClick={() => { if (window.confirm('¿Borrar los datos de este documento?')) { setD({ ...inicial(), paciente: '', rut: '' }); setVersion(v => v + 1); } }}>Nuevo documento</Button>
     </div></header>
-    <main className="mx-auto grid max-w-7xl gap-6 p-4 py-6 lg:grid-cols-2">
+    <main className="page-wide grid gap-6 py-6 lg:grid-cols-2">
       <div key={version} className="space-y-5">
         <Bloque titulo="Usuario y evaluación médica" completo={usuarioCompleto} resumen={`${d.paciente} · ${d.rut} · HbA1c ${d.hba1c} %`}><div className="grid gap-3 sm:grid-cols-2">
           <Campo label="Nombre del usuario *" value={d.paciente} onChange={cambiar('paciente')} />
