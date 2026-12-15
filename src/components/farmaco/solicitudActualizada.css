@@ -1,7 +1,32 @@
 .ant-wrapper { padding: 20px; background: #e2e8f0; overflow-x: auto; }
-.ant-toolbar { max-width: 900px; margin: 0 auto 20px; font: 14px Arial, sans-serif; }
-.ant-toolbar button { background: white; border: 1px solid #94a3b8; border-radius: 6px; padding: 9px 12px; margin: 0 8px 10px 0; }
-.ant-toolbar a { text-decoration: underline; }
+.ant-toolbar { max-width: 1000px; margin: 0 auto 24px; padding: 20px; border: 1px solid #dbe3ed; border-radius: 14px; background: white; color: #334155; font: 14px/1.5 Arial, sans-serif; }
+.ant-toolbar-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.ant-toolbar h2 { margin: 0; color: #0f172a; font-size: 18px; font-weight: 700; }
+.ant-toolbar p { margin: 4px 0 0; color: #64748b; }
+.ant-toolbar button { background: white; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 16px; font-weight: 600; cursor: pointer; }
+.ant-toolbar button:hover { background: #f1f5f9; }
+.ant-toolbar button:focus-visible, .ant-toolbar summary:focus-visible { outline: 2px solid #2563eb; outline-offset: 3px; }
+.ant-toolbar .ant-primary { background: #1d4ed8; border-color: #1d4ed8; color: white; }
+.ant-toolbar .ant-primary:hover { background: #1e40af; }
+.ant-toolbar .ant-reset { font-size: 13px; }
+.ant-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin: 18px 0; }
+.ant-actions > span { flex: 1 1 240px; color: #64748b; font-size: 12px; }
+.ant-renal-panel { padding: 14px 16px; border-radius: 10px; border: 1px solid #e2e8f0; background: #f8fafc; }
+.ant-renal-controls { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.ant-renal-controls .ant-choices { margin: 0; gap: 12px; }
+.ant-renal-controls .ant-choices label { gap: 6px; }
+.ant-vfg-status { display: flex; flex-direction: column; gap: 2px; color: #047857; font-size: 13px; }
+.ant-vfg-status.is-pending { color: #64748b; }
+.ant-vfg-status span { font-size: 12px; }
+.ant-renal-details { margin-top: 12px; padding-top: 10px; border-top: 1px solid #e2e8f0; font-size: 12px; }
+.ant-renal-details summary { cursor: pointer; color: #475569; }
+.ant-toolbar a { text-decoration: underline; color: #1d4ed8; }
+@media (max-width: 640px) {
+  .ant-toolbar { padding: 14px; }
+  .ant-toolbar-header { align-items: flex-start; }
+  .ant-actions button { flex: 1 1 180px; }
+  .ant-actions > span { flex-basis: 100%; }
+}
 .ant-sheet { box-sizing: border-box; width: 210mm; min-height: 285mm; padding: 15mm; margin: auto; background: white; color: black; font: 10pt 'Times New Roman', serif; line-height: 1.35; box-shadow: 0 3px 15px #0002; }
 .ant-logo { height: 17mm; width: auto; margin-bottom: 2mm; }
 .ant-sheet h1 { font-size: 13pt; text-align: center; text-decoration: underline; font-weight: bold; margin-bottom: 5mm; }
@@ -33,10 +58,33 @@
 .ant-print-value, .ant-print-check { display: none; }
 @media print {
   @page { size: A4 portrait; margin: 12mm; }
-  .ant-wrapper { padding: 0 !important; overflow: visible !important; background: white; }
-  .ant-sheet { width: 100%; min-height: 0; padding: 0; margin: 0; box-shadow: none; }
+  html:has(.ant-wrapper), body:has(.ant-wrapper), body:has(.ant-wrapper) #root {
+    width: auto !important; min-width: 0 !important; max-width: none !important;
+    margin: 0 !important; padding: 0 !important; overflow: visible !important;
+  }
+  body:has(.ant-wrapper) main { padding: 0 !important; min-height: 0 !important; }
+  .ant-wrapper { width: 100%; min-width: 0; max-width: 100%; padding: 0 !important; overflow: visible !important; background: white; }
+  /* A4 menos márgenes: 186 mm. Dejar holgura para bordes y redondeo del visor. */
+  .ant-sheet { box-sizing: border-box; width: 184mm; max-width: 100%; min-width: 0; min-height: 0; padding: 0 1mm; margin: 0 auto; overflow: visible; box-shadow: none; font-size: 9pt; line-height: 1.2; }
+  .ant-sheet table { width: 100%; max-width: 100%; }
+  .ant-sheet .ant-field b { flex-shrink: 1; overflow-wrap: anywhere; }
+  .ant-signatures { gap: 20mm; }
+  .ant-signatures > div { min-width: 0; max-width: 45%; }
+  .ant-logo { height: 14mm; margin-bottom: 1mm; }
+  .ant-sheet h1 { font-size: 12pt; margin-bottom: 3mm; }
+  .ant-row { margin: 1mm 0; }
+  .ant-field { margin: 1mm 0; }
+  .ant-choices { margin: 2.5mm 0; gap: 1.5mm; }
+  .ant-clinical { margin: 2mm 0; }
+  .ant-renal { margin: 2mm 0 4mm; }
+  .ant-renal th { font-size: 11pt; }
+  .ant-renal td { height: 12mm; }
+  .ant-sheet td, .ant-sheet th { padding: 0.7mm; }
+  .ant-drugs td { height: 7mm; }
+  .ant-signatures { margin-top: 12mm; }
+  .ant-sheet footer { margin-top: 5mm; line-height: 1.5; }
   .ant-sheet input, .ant-sheet textarea { display: none; }
-  .ant-print-value { display: block; flex: 1; min-height: 5mm; border-bottom: 1px solid black; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .ant-print-value { display: block; flex: 1; min-height: 4mm; border-bottom: 1px solid black; white-space: pre-wrap; overflow-wrap: anywhere; }
   .ant-print-check { display: inline; }
   .ant-cell .ant-print-value { border: 0; }
   .ant-clinical .ant-print-value { min-height: 12mm; }
