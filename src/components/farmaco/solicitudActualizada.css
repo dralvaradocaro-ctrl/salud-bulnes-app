@@ -1,0 +1,45 @@
+.ant-wrapper { padding: 20px; background: #e2e8f0; overflow-x: auto; }
+.ant-toolbar { max-width: 900px; margin: 0 auto 20px; font: 14px Arial, sans-serif; }
+.ant-toolbar button { background: white; border: 1px solid #94a3b8; border-radius: 6px; padding: 9px 12px; margin: 0 8px 10px 0; }
+.ant-toolbar a { text-decoration: underline; }
+.ant-sheet { box-sizing: border-box; width: 210mm; min-height: 285mm; padding: 15mm; margin: auto; background: white; color: black; font: 10pt 'Times New Roman', serif; line-height: 1.35; box-shadow: 0 3px 15px #0002; }
+.ant-logo { height: 17mm; width: auto; margin-bottom: 2mm; }
+.ant-sheet h1 { font-size: 13pt; text-align: center; text-decoration: underline; font-weight: bold; margin-bottom: 5mm; }
+.ant-row { display: flex; gap: 5mm; margin: 2mm 0; }
+.ant-field { display: flex; align-items: baseline; gap: 1mm; flex: 1; min-width: 0; margin: 2mm 0; }
+.ant-field b { flex-shrink: 0; }
+.ant-field input { width: 100%; min-width: 0; border: 0; border-bottom: 1px solid black; border-radius: 0; background: #f0f7ff; color: black; font: inherit; padding: 1mm; }
+.ant-row .ant-field:first-child { flex: 2; }
+.ant-choices { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2mm; margin: 4mm 0; }
+.ant-choices label { display: inline-flex; align-items: center; gap: 1mm; white-space: nowrap; }
+.ant-choices input { appearance: auto; width: 11px; height: 11px; accent-color: black; }
+.ant-clinical { display: block; margin: 3mm 0; }
+.ant-clinical textarea { display: block; width: 100%; min-height: 12mm; background: #f0f7ff; border-bottom: 1px solid black; font: inherit; }
+.ant-sheet table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.ant-sheet td, .ant-sheet th { border: 1px solid black; padding: 1mm; }
+.ant-renal { margin: 3mm 0 7mm; }
+.ant-renal th { font-size: 12pt; }
+.ant-renal .ant-field { display: block; }
+.ant-renal td { height: 14mm; vertical-align: top; }
+.ant-cell { margin: 0; }
+.ant-cell b { display: none; }
+.ant-cell input { border: 0; padding: 0; }
+.ant-drugs td { height: 9mm; }
+.ant-signatures { display: flex; justify-content: space-between; gap: 35mm; margin-top: 18mm; }
+.ant-signatures > div { width: 65mm; text-align: center; }
+.ant-signatures .ant-field { flex-direction: column-reverse; align-items: center; }
+.ant-signatures input { text-align: center; }
+.ant-sheet footer { text-align: center; font-size: 8pt; margin-top: 7mm; line-height: 2; }
+.ant-print-value, .ant-print-check { display: none; }
+@media print {
+  @page { size: A4 portrait; margin: 12mm; }
+  .ant-wrapper { padding: 0 !important; overflow: visible !important; background: white; }
+  .ant-sheet { width: 100%; min-height: 0; padding: 0; margin: 0; box-shadow: none; }
+  .ant-sheet input, .ant-sheet textarea { display: none; }
+  .ant-print-value { display: block; flex: 1; min-height: 5mm; border-bottom: 1px solid black; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .ant-print-check { display: inline; }
+  .ant-cell .ant-print-value { border: 0; }
+  .ant-clinical .ant-print-value { min-height: 12mm; }
+  .ant-signatures .ant-print-value { width: 100%; }
+  .ant-sheet tr, .ant-signatures { break-inside: avoid; }
+}
