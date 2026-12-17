@@ -86,7 +86,7 @@ export default function SideSectionIndex({ items = [] }) {
   return (
     <nav
       aria-label="Índice de esta sección"
-      className="fixed left-5 top-1/2 z-30 hidden -translate-y-1/2 xl:block"
+      className="fixed right-5 top-1/2 z-30 hidden -translate-y-1/2 xl:block print:hidden"
       onMouseEnter={() => schedule(true, OPEN_DELAY)}
       onMouseLeave={() => schedule(false, CLOSE_DELAY)}
       onFocus={() => schedule(true, 0)}
@@ -106,7 +106,7 @@ export default function SideSectionIndex({ items = [] }) {
                 href={`#${item.id}`}
                 aria-current={active ? 'location' : undefined}
                 onClick={(e) => { goTo(e, item.id); setActiveId(item.id); schedule(false, 0); }}
-                className="group flex h-7 items-center gap-2.5 rounded-md px-1.5 outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                className="group flex h-7 flex-row-reverse items-center gap-2.5 rounded-md px-1.5 outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
               >
                 <span
                   aria-hidden="true"
@@ -119,7 +119,7 @@ export default function SideSectionIndex({ items = [] }) {
                     open ? 'max-w-[220px] opacity-100' : 'max-w-0 opacity-0'
                   } ${active ? 'font-semibold text-slate-900' : 'text-slate-600 group-hover:text-slate-900'}`}
                 >
-                  <span className="block truncate pr-1">{item.title}</span>
+                  <span className="block truncate pl-1">{item.title}</span>
                 </span>
               </a>
             </li>

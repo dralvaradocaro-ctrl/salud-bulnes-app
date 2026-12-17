@@ -8,7 +8,6 @@ import { createPageUrl } from '@/utils';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Plus, Search, Edit, FileText, LogOut, Folder, Settings, BookOpen } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
 
 export default function AdminDashboard() {
   const navigate = useNavigate();

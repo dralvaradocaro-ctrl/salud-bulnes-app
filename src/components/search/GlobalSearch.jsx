@@ -77,6 +77,7 @@ export default function GlobalSearch({ className = "", autoFocus = false, compac
 
   useEffect(() => {
     const handleClickOutside = (event) => {
+      if (event.target.closest?.('[data-search-scope-toggle]')) return;
       if (containerRef.current && !containerRef.current.contains(event.target)) {
         setIsOpen(false);
       }

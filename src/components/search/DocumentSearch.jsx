@@ -24,7 +24,10 @@ export default function DocumentSearch({ blocks = [], className = '', compact = 
   }, [isOpen]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { setCursor(0); }, [query]);
   useEffect(() => {
-    const onDown = (e) => { if (containerRef.current && !containerRef.current.contains(e.target)) setIsOpen(false); };
+    const onDown = (e) => {
+      if (e.target.closest?.('[data-search-scope-toggle]')) return;
+      if (containerRef.current && !containerRef.current.contains(e.target)) setIsOpen(false);
+    };
     document.addEventListener('mousedown', onDown);
     return () => document.removeEventListener('mousedown', onDown);
   }, []);

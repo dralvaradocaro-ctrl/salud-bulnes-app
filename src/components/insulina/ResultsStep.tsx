@@ -4,7 +4,7 @@ import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { PatientData, PatientGroup } from '@/types/protocol';
 import { getDoseRecommendations, getClassificationDetails, getBasalGuidance } from '@/utils/insulina/protocolLogic';
-import { AlertCircle, AlertTriangle, BedDouble, CheckCircle2, FileText, Printer, Syringe } from 'lucide-react';
+import { AlertCircle, AlertTriangle, BedDouble, CheckCircle2, Printer, Syringe } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
 
 import { Alert, AlertDescription } from '@/components/ui/alert';
@@ -123,9 +123,12 @@ export function ResultsStep({ data, grupo, onBack, onReset, usoCondicionado, onI
 
       {/* Vista de impresión compacta */}
       <div className="hidden print:block print-section">
-        <div className="text-center mb-3">
-          <h1 className="text-base font-bold">Hospital Comunitario de Salud Familiar de Bulnes</h1>
-          <h2 className="text-sm font-semibold">Protocolo de Corrección Insulínica</h2>
+        <div className="mb-3 flex items-center justify-center gap-3">
+          <img src="/logo-hospital.png" alt="Hospital Comunitario de Salud Familiar de Bulnes" className="h-12 w-auto object-contain" />
+          <div className="text-left">
+            <h1 className="text-base font-bold">Hospital Comunitario de Salud Familiar de Bulnes</h1>
+            <h2 className="text-sm font-semibold">Protocolo de Corrección Insulínica</h2>
+          </div>
         </div>
 
         <div className="space-y-2 text-xs">
@@ -243,9 +246,7 @@ export function ResultsStep({ data, grupo, onBack, onReset, usoCondicionado, onI
       {/* Vista normal en pantalla */}
       <div className="print:hidden space-y-6">
       <div className="text-center">
-        <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary/10 mb-4">
-          <FileText className="w-8 h-8 text-primary" />
-        </div>
+        <img src="/logo-hospital.png" alt="Hospital Comunitario de Salud Familiar de Bulnes" className="mx-auto mb-3 h-14 w-auto object-contain" />
         <h2 className="text-3xl font-bold text-foreground mb-2">Resultado de Clasificación</h2>
         <p className="text-muted-foreground">Esquema correccional personalizado</p>
       </div>

@@ -1,6 +1,6 @@
 import { PacienteGeneralProvider, permitePacienteGeneral } from '@/lib/PacienteGeneral';
 import PacienteGeneralButton from '@/components/PacienteGeneralButton';
-import ThemeToggle from '@/components/ThemeToggle';
+import ThemeToggle, { useThemeToggle } from '@/components/ThemeToggle';
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
@@ -118,6 +118,9 @@ export default function Layout({ children, currentPageName }) {
       active: currentPageName === 'Templates' || DOCUMENT_ROUTES.includes(currentPageName) },
   ].filter(Boolean);
 
+  const themeEnabled = ['Home', 'TopicDetail', 'Category', 'AllCalculators', 'ClinicalTools', 'OperacionClinica', 'RedDerivacion', 'Antibiograma', 'GestionCardiovascular'].includes(currentPageName);
+  const theme = useThemeToggle(themeEnabled);
+
   // ?embed=1: el documento se muestra dentro de la vista previa de Varios documentos, sin navegación.
   if (new URLSearchParams(location.search).get('embed') === '1') {
     return <div className="min-h-screen bg-slate-50">{children}</div>;
@@ -133,7 +136,7 @@ export default function Layout({ children, currentPageName }) {
         onPointerLeave={() => setNavHovered(false)}
         aria-hidden={hideNav || undefined}
         inert={hideNav ? '' : undefined}
-        className={`fixed bottom-5 left-1/2 z-[60] hidden -translate-x-1/2 items-center gap-1 rounded-full border border-white/45 bg-white/60 p-1.5 shadow-[0_18px_45px_rgba(15,23,42,0.16)] backdrop-blur-2xl transition-[transform,opacity] duration-300 [transition-timing-function:cubic-bezier(0.23,1,0.32,1)] supports-[backdrop-filter]:bg-white/45 motion-reduce:transition-none md:flex print:hidden ${hideNav ? 'pointer-events-none translate-y-[calc(100%+1.5rem)] opacity-0' : ''}`}
+        className={`fixed left-2 top-1/2 z-[60] hidden -translate-y-1/2 flex-col items-center gap-1 rounded-full border border-white/45 bg-white/60 p-1.5 shadow-[0_18px_45px_rgba(15,23,42,0.16)] backdrop-blur-2xl transition-[transform,opacity] duration-300 [transition-timing-function:cubic-bezier(0.23,1,0.32,1)] supports-[backdrop-filter]:bg-white/45 motion-reduce:transition-none md:flex print:hidden ${hideNav ? 'pointer-events-none -translate-x-[calc(100%+1.5rem)] opacity-0' : ''}`}
       >
         {navItems.map((item) => {
           const isActive = item.active ?? currentPageName === item.page;
@@ -144,17 +147,17 @@ export default function Layout({ children, currentPageName }) {
               to={item.to}
               aria-label={item.name}
               title={item.name}
-              className={`flex h-10 items-center justify-center gap-2 rounded-full px-3 text-sm font-semibold transition ${
+              className={`flex h-10 w-10 items-center justify-center rounded-full text-sm font-semibold transition ${
                 isActive
                   ? 'bg-white/90 text-blue-700 shadow-sm shadow-slate-900/10'
                   : 'text-slate-600 hover:bg-white/70 hover:text-slate-900'
               }`}
             >
               <Icon className="h-4 w-4" />
-              <span className="hidden xl:inline">{item.name}</span>
             </Link>
           );
         })}
+        {themeEnabled && <ThemeToggle {...theme} />}
       </nav>
 
       {/* Mobile bottom navigation */}
@@ -177,6 +180,7 @@ export default function Layout({ children, currentPageName }) {
               </Link>
             );
           })}
+          {themeEnabled && <ThemeToggle {...theme} mobile />}
         </div>
       </nav>
 
@@ -185,9 +189,8 @@ export default function Layout({ children, currentPageName }) {
       <main className="mobile-bottom-content md:pb-24">
         {children}
       </main>
-      {/* Modo oscuro y novedades en una sola fila: la píldora "Novedades" crece hacia la izquierda y empuja la luna en vez de taparla. */}
+      {/* Acceso flotante a las novedades. */}
       <div className="fixed bottom-20 right-3 z-40 flex items-center gap-2 md:bottom-5 md:right-5 print:hidden">
-        <ThemeToggle enabled={['Home', 'TopicDetail', 'Category', 'AllCalculators', 'ClinicalTools', 'OperacionClinica', 'RedDerivacion', 'Antibiograma', 'GestionCardiovascular'].includes(currentPageName)} />
         <FloatingNewsButton currentPageName={currentPageName} inline />
       </div>
     </div>

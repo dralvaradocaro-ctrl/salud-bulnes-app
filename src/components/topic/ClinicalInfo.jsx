@@ -4,8 +4,7 @@ import {
   FileText, 
   Stethoscope, 
   FlaskConical, 
-  Pill,
-  ChevronRight
+  Pill
 } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 

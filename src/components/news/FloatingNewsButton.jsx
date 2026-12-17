@@ -16,8 +16,6 @@ import {
   History,
   Megaphone,
   MessageCircle,
-  Pill,
-  ScanLine,
   Stethoscope,
   UserRound,
 } from 'lucide-react';

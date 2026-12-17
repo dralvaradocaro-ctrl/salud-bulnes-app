@@ -90,7 +90,7 @@ export default function ModularTopicView({
           )}
           {/* Buscador al final, en el borde: al activarse se abre hacia la izquierda sobre las acciones. */}
           <span aria-hidden="true" className="hidden w-44 flex-none md:block lg:w-52" />
-          <div className={`absolute inset-y-0 right-0 z-10 hidden items-center transition-[width] will-change-[width] ${EASE} md:flex ${searching ? 'w-full min-w-[30rem] bg-white' : 'w-44 lg:w-52'}`}>
+          <div className={`absolute inset-y-0 right-0 z-10 hidden items-center transition-[width,background-color] will-change-[width] ${EASE} md:flex ${searching ? 'w-full bg-white' : 'w-44 bg-transparent lg:w-52'}`}>
             <ScopedSearch compact blocks={topic.content_blocks} onActiveChange={setSearching} className="w-full" />
           </div>
           </div>

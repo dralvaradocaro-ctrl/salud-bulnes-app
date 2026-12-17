@@ -1,8 +1,6 @@
 import React, { useState } from 'react';
-import { Card } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
 import { 
-  AlertCircle, ChevronDown, ChevronRight, CheckCircle, Siren, Clock,
+  AlertCircle, ChevronDown, ChevronRight, Siren, Clock,
   Activity, AlertTriangle, Bell, Calendar, CheckCircle2, FileText, 
   GitBranch, Heart, Info, MapPin, Phone, Pill, Shield, Stethoscope, 
   User, Users, Zap
