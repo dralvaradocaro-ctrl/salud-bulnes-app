@@ -8,8 +8,8 @@ export const SITIO_RESTRINGIDO = true;
 
 // false → certificados médicos sin QR ni código, sin registro en la base y
 //         con /VerificarCertificado desactivado.
-// true  → QR, código, registro y verificador como antes.
-export const CERTIFICADO_VERIFICACION = false;
+// true  → permite elegir QR y registro en el formulario; habilita el verificador.
+export const CERTIFICADO_VERIFICACION = true;
 
 // true  → la inteligencia artificial queda solo en el buscador general.
 //         Agenda médica (Corregir/Sugerir IA), Visita PROA (Sugerencia),

@@ -35,7 +35,8 @@ export function textoCertificado(delta) {
 export function escribirFormatoCertificado(doc, delta, { x, y, ancho, fondo, nuevaPagina }) {
   const fuente = r => doc.setFont('helvetica', r.bold ? (r.italic ? 'bolditalic' : 'bold') : (r.italic ? 'italic' : 'normal'));
   doc.setFontSize(11.5);
-  for (const p of parrafosCertificado(delta)) {
+  const parrafos = parrafosCertificado(delta);
+  for (const [index, p] of parrafos.entries()) {
     const margen = p.indent * 18 + (p.list ? 18 : 0);
     const disponible = ancho - margen;
     const tokens = [];
@@ -82,7 +83,9 @@ export function escribirFormatoCertificado(doc, delta, { x, y, ancho, fondo, nue
       }
       dibujar(); y += 18;
     });
-    y += 8;
+    // Los elementos consecutivos de una lista comparten el interlineado;
+    // separar párrafos solo al terminar la lista.
+    if (!p.list || !parrafos[index + 1]?.list) y += 8;
   }
   return y;
 }

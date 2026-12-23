@@ -18,9 +18,6 @@ import { guardarCertificadoRemoto } from '@/lib/certificadosStore';
 
 import { CERTIFICADO_VERIFICACION } from '@/lib/featureFlags';
 
-// Interruptor en src/lib/featureFlags.js: apagado, el PDF sale sin bloque de
-// verificación y no se registra el certificado (ni en el equipo ni en la base).
-const VERIFICACION_HABILITADA = CERTIFICADO_VERIFICACION;
 import { toast } from 'sonner';
 import { DatosMedico, DatosPaciente } from '@/components/documentos/DatosDocumento';
 import EditorCertificado, { VistaTextoCertificado } from '@/components/documentos/EditorCertificado';
@@ -29,6 +26,8 @@ import DocumentoHeader from '@/components/documentos/DocumentoHeader';
 import InstitucionSelector from '@/components/documentos/InstitucionSelector';
 import { leerPacienteDocumentos, guardarPacienteDocumentos, limpiarPacienteDocumentos } from '@/lib/pacienteDocumentos';
 import { getMultiPrefill } from '@/lib/multiTemplatePrefill';
+import { PLANTILLAS_CERTIFICADO, crearPlantillaCertificado, adaptarSexoPlantilla } from '@/lib/certificadoPlantillas';
+import { textoCertificado } from '@/lib/certificadoFormato';
 
 const hoyIso = () => {
   const d = new Date();
@@ -64,10 +63,15 @@ function CertificadoMedico() {
   const [fecha, setFecha] = useState(hoyIso);
   const [texto, setTexto] = useState('');
   const [formato, setFormato] = useState(null);
+  const [sexo, setSexo] = useState('');
+  const [plantilla, setPlantilla] = useState('patologias');
+  const [plantillaAplicada, setPlantillaAplicada] = useState('');
   const [medico, setMedico] = useState(leerMedicoDocumento);
   const [code, setCode] = useState(() => generarCodigo(hoyIso()));
   const [generando, setGenerando] = useState(false);
   const [incluirFirmaElectronica, setIncluirFirmaElectronica] = useState(true);
+  const [incluirQr, setIncluirQr] = useState(false);
+  const verificacionHabilitada = CERTIFICADO_VERIFICACION && incluirQr;
 
   useEffect(() => {
     if (!datosIniciales.desdeMulti) return;
@@ -90,7 +94,24 @@ function CertificadoMedico() {
     guardarPacienteDocumentos({ paciente, rut, institucion: institucionId });
   }, [paciente, rut, institucionId]);
 
-  useAplicarPacienteGeneral(p => { setPaciente(p.nombre); setRut(p.rut); setCode(generarCodigo(hoyIso())); });
+  useAplicarPacienteGeneral(p => { setPaciente(p.nombre); setRut(p.rut); cambiarSexo(''); setCode(generarCodigo(hoyIso())); });
+
+  function cambiarSexo(valor) {
+    setSexo(valor);
+    if (!plantillaAplicada) return;
+    const actualizado = adaptarSexoPlantilla(formato || { ops: [{ insert: `${texto}\n` }] }, valor);
+    setFormato(actualizado);
+    setTexto(textoCertificado(actualizado).trimEnd());
+  }
+
+  const aplicarPlantilla = () => {
+    if (texto.trim() && !window.confirm('¿Reemplazar el texto actual por la plantilla seleccionada?')) return;
+    const nuevoFormato = crearPlantillaCertificado(plantilla, sexo);
+    if (!nuevoFormato) return;
+    setFormato(nuevoFormato);
+    setTexto(textoCertificado(nuevoFormato).trimEnd());
+    setPlantillaAplicada(plantilla);
+  };
 
   const centro = getInstitucion(institucionId);
   const rutValido = rut.length > 0 && validateRut(rut);
@@ -127,8 +148,8 @@ function CertificadoMedico() {
       medicoDatos: medico,
       verifyUrl,
       verifyBaseUrl: `${window.location.origin}/VerificarCertificado`,
-      qrDataUrl: VERIFICACION_HABILITADA ? qrDataUrl : '',
-      sinVerificacion: !VERIFICACION_HABILITADA,
+      qrDataUrl: verificacionHabilitada ? qrDataUrl : '',
+      sinVerificacion: !verificacionHabilitada,
       incluirFirmaElectronica,
       emitidoEn,
     });
@@ -145,7 +166,7 @@ function CertificadoMedico() {
         return; // la previsualización no emite: no registra nada
       }
       doc.save(`Certificado_${slug(paciente)}_${code}.pdf`);
-      if (!VERIFICACION_HABILITADA) {
+      if (!verificacionHabilitada) {
         toast.success('Certificado emitido.');
         return;
       }
@@ -187,6 +208,8 @@ function CertificadoMedico() {
     setRut('');
     setTexto('');
     setFormato(null);
+    setSexo('');
+    setPlantillaAplicada('');
     setIncluirFirmaElectronica(puedeUsarFirma(medico));
     setFecha(hoyIso());
     setCode(generarCodigo(hoyIso()));
@@ -251,10 +274,47 @@ function CertificadoMedico() {
               </div>
             </div>
 
+            <div>
+              <label htmlFor="sexo-certificado" className="mb-1 block text-sm font-semibold text-slate-700">Sexo del paciente</label>
+              <select id="sexo-certificado" value={sexo} onChange={e => cambiarSexo(e.target.value)} className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" aria-describedby="sexo-certificado-ayuda">
+                <option value="">Sin especificar</option>
+                <option value="femenino">Femenino</option>
+                <option value="masculino">Masculino</option>
+              </select>
+              <p id="sexo-certificado-ayuda" className="mt-1 text-xs text-slate-500">Adapta automáticamente el género del texto de la plantilla.</p>
+            </div>
           </DatosPaciente>
           <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <h2 className="font-semibold">Texto del certificado</h2>
+            <div className="space-y-2 rounded-lg border border-slate-200 bg-slate-50 p-3">
+              <label htmlFor="plantilla-certificado" className="block text-sm font-medium">Plantillas preguardadas</label>
+              <div className="flex flex-wrap gap-2">
+                <select id="plantilla-certificado" value={plantilla} onChange={e => setPlantilla(e.target.value)} className="min-w-0 flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                  {PLANTILLAS_CERTIFICADO.map(p => <option key={p.id} value={p.id}>{p.nombre}</option>)}
+                </select>
+                <Button variant="outline" onClick={aplicarPlantilla} disabled={generando}>Usar plantilla</Button>
+              </div>
+              <p className="text-xs text-slate-600">Inserta la plantilla y completa los campos entre corchetes en el editor.</p>
+              <details className="rounded-lg border border-slate-200 bg-white p-3">
+                <summary className="cursor-pointer text-sm font-medium text-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600">
+                  Previsualizar plantilla
+                </summary>
+                <div className="mt-3 border-t border-slate-100 pt-3" role="region" aria-label="Vista previa de la plantilla">
+                  <p className="mb-3 text-sm font-semibold">{PLANTILLAS_CERTIFICADO.find(p => p.id === plantilla)?.nombre}</p>
+                  <VistaTextoCertificado formato={crearPlantillaCertificado(plantilla, sexo)} />
+                </div>
+              </details>
+            </div>
             <EditorCertificado texto={texto} formato={formato} onChange={(t, f) => { setTexto(t); setFormato(f); }} />
+            {CERTIFICADO_VERIFICACION && <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
+              <label className="flex items-center gap-2 text-sm font-medium">
+                <input type="checkbox" className="accent-blue-600" checked={incluirQr} disabled={generando} onChange={e => setIncluirQr(e.target.checked)} aria-describedby="certificado-qr-ayuda" />
+                Incluir QR de verificación
+              </label>
+              <p id="certificado-qr-ayuda" className="mt-1 text-xs text-slate-600">
+                {incluirQr ? 'Incluye el QR y registra el certificado para su verificación.' : 'Sin QR ni registro de verificación. Deja más espacio para el texto y la firma.'}
+              </p>
+            </div>}
             <div className="flex flex-wrap gap-2 pt-1">
               <Button onClick={() => handleGenerar('download')} disabled={!puedeGenerar} className="gap-1.5">
                 <Download className="h-4 w-4" /> Descargar PDF
@@ -281,7 +341,7 @@ function CertificadoMedico() {
             <div className="pt-6 text-center">{incluirFirmaElectronica && firmaDisponible && centro.firma ? <img src={centro.firma} alt="Firma y timbre" className="mx-auto h-24 object-contain" /> : <div className="h-16" />}<p className="border-t pt-2 text-sm font-semibold">{medico.nombre}</p><p className="text-xs">{medico.titulo} · RUT {medico.rut}</p></div>
           </section>
 
-          {VERIFICACION_HABILITADA && <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          {verificacionHabilitada && <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-slate-900">
               <ShieldCheck className="h-4 w-4 text-emerald-600" /> Verificación
             </div>

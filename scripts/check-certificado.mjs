@@ -28,6 +28,19 @@ try {
   assert.ok(pdfLista.output().includes('Primero'));
   assert.ok(pdfLista.output().includes('(1.)'));
   assert.ok(pdfLista.output().includes('(2.)'));
+  // Una lista corta debe aprovechar la zona del QR cuando está desactivado,
+  // incluso con la firma y el timbre reales de INALAB.
+  const diagnosticos = cantidad => ({ ops: Array.from({ length: cantidad }, (_, i) => [
+    { insert: `Diagnóstico de prueba ${i + 1}` },
+    { insert: '\n', attributes: { list: 'bullet' } },
+  ]).flat() });
+  const firmado = { ...cert, medicoDatos: undefined, incluirFirmaElectronica: true, sinVerificacion: true };
+  const listaCorta = await buildCertificadoPdf({ ...firmado, formato: diagnosticos(14) });
+  assert.equal(listaCorta.getNumberOfPages(), 1, '14 diagnósticos y la firma caben sin QR');
+  const listaConQr = await buildCertificadoPdf({ ...firmado, sinVerificacion: false, formato: diagnosticos(14) });
+  assert.equal(listaConQr.getNumberOfPages(), 2, 'El QR conserva su espacio cuando está habilitado');
+  const listaExtensa = await buildCertificadoPdf({ ...firmado, formato: diagnosticos(22) });
+  assert.ok(listaExtensa.getNumberOfPages() > 1, 'Una lista extensa no debe invadir la firma');
   const pdf = await buildCertificadoPdf(cert);
   assert.ok(pdf.output().includes('Texto cursivo'));
   assert.ok(pdf.output().includes('Profesional de prueba'));

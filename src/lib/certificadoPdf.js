@@ -147,7 +147,8 @@ export async function buildCertificadoPdf(cert) {
   // los datos del médico; abajo, el bloque de verificación con el QR.
   const PAGE_FOOTER_Y = H - 25;
   const QR_TOP = H - 145;
-  const LINE_Y = QR_TOP - 66;
+  // Sin verificación, aprovechar también el espacio que ocuparía el QR.
+  const LINE_Y = cert.sinVerificacion ? PAGE_FOOTER_Y - 66 : QR_TOP - 66;
   const ESPACIO_FIRMA = 62; // aire sobre la línea para firmar a mano
   const SELLO_W = 236;
   const SELLO_H = 74;
@@ -180,7 +181,9 @@ export async function buildCertificadoPdf(cert) {
   // En las hojas intermedias el texto puede llegar hasta justo sobre el pie;
   // la zona de firmas solo se reserva en la hoja final.
   const BODY_BOTTOM = PAGE_FOOTER_Y - 30;
-  const SIGNATURE_LIMIT = LINE_Y - ESPACIO_FIRMA - 24;
+  const firmaAltura = firmar && centro.firma ? 190 * (centro.firmaProporcion || 0.67) : 0;
+  const firmaTop = Math.min(LINE_Y - ESPACIO_FIRMA, LINE_Y + 20 - firmaAltura);
+  const SIGNATURE_LIMIT = firmaTop - 12;
   if (cert.formato?.ops) {
     y = escribirFormatoCertificado(doc, cert.formato, { x: M, y, ancho: CW, fondo: BODY_BOTTOM, nuevaPagina: () => { doc.addPage('a4'); return M; } });
   } else parrafos.forEach((p) => {
@@ -310,7 +313,8 @@ export async function buildCertificadoPdf(cert) {
     doc.setFontSize(7);
     doc.setTextColor(105, 115, 130);
     doc.text(`${centro.nombre} · ${centro.direccion} · Fono ${centro.fono}`, M, PAGE_FOOTER_Y);
-    doc.text(`Código ${cert.code} · Página ${page} de ${pageCount}`, W - M, PAGE_FOOTER_Y, { align: 'right' });
+    const piePagina = `${cert.sinVerificacion ? '' : `Código ${cert.code} · `}Página ${page} de ${pageCount}`;
+    doc.text(piePagina, W - M, PAGE_FOOTER_Y, { align: 'right' });
   }
   doc.setPage(pageCount);
   doc.setTextColor(15, 23, 42);
